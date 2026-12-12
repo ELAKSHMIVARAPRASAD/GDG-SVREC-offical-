@@ -1,0 +1,681 @@
+{
+  "freshStart": true,
+  "members": [
+    {
+      "id": "mem-e45b3dbb",
+      "name": "Lvprasad Erva",
+      "email": "25am1a3134@svrec.ac.in",
+      "role": "admin",
+      "title": "Organizer",
+      "domain": "Organizers",
+      "department": "Artificial Intelligence & ML",
+      "year": "2nd Year",
+      "linkedinUrl": "",
+      "githubUrl": "",
+      "bio": "Community Member in the Technical track at GDG ON CAMPUS-SVREC.",
+      "status": "active",
+      "joinedAt": "2026-12-08",
+      "loginCount": 6,
+      "passwordHash": "5b3df64a42b6d49dcbb412e3f99810d1:26383eb64b34c4922bbcbb474df4479531a9106e891e609079d74422428370293c5b1897080bbf59dcaab62750f8bb972fd88892863e6e9c148c5a96873846c6",
+      "placeholderAdmin": false,
+      "workHubAccess": true,
+      "meetingsAccess": true,
+      "roadmapAccess": true,
+      "passwordCustomized": true,
+      "lastLoginAt": "2026-12-11T09:36:56.628Z"
+    },
+    {
+      "id": "mem-lvprasad-gmail",
+      "name": "LV Prasad",
+      "email": "lvprasad@gmail.com",
+      "role": "admin",
+      "title": "Organizer",
+      "domain": "Organizers",
+      "department": "SVREC Campus",
+      "year": "2nd Year",
+      "linkedinUrl": "",
+      "githubUrl": "",
+      "bio": "Chapter Administrator",
+      "joinedAt": "2026-12-10",
+      "status": "active",
+      "passwordHash": "3edb5465fb9eaddd4d69e89fb3abf5fd:3e0cff29158b8b877fb2630df9b35387eb17b7cf7b74e6b85761d51f9b30dba270cb9a0e0cfac5a00f65839613e7af46aca8f0991f3a349274db09dd5118bda5",
+      "workHubAccess": true,
+      "meetingsAccess": true,
+      "roadmapAccess": true,
+      "loginCount": 0
+    },
+    {
+      "id": "mem-lvprasaderva",
+      "name": "LV Prasad Erva",
+      "email": "lvprasaderva@gmail.com",
+      "role": "admin",
+      "title": "Organizer",
+      "domain": "Organizers",
+      "department": "SVREC Campus",
+      "year": "2nd Year",
+      "linkedinUrl": "",
+      "githubUrl": "",
+      "bio": "Chapter Administrator",
+      "joinedAt": "2026-12-10",
+      "status": "active",
+      "passwordHash": "69c8d01198d6f08f91b7710b96bc1167:ed4e0cc19724c116204041dfa527d48de76f660414468a7a4ab467a699d958a8a39a0ce4dc407b5687324952e16f59dd12575e30217b857e0c1bd432b0d3ee15",
+      "workHubAccess": true,
+      "meetingsAccess": true,
+      "roadmapAccess": true,
+      "loginCount": 1,
+      "lastLoginAt": "2026-12-12T00:07:45.897Z"
+    },
+    {
+      "id": "mem-daa83c80",
+      "name": "Jaya Krishna",
+      "email": "25am1a3131@svrec.ac.in",
+      "role": "member",
+      "title": "Associate Team",
+      "domain": "Technical",
+      "department": "Artificial Intelligence & ML",
+      "year": "2nd Year",
+      "linkedinUrl": "",
+      "githubUrl": "",
+      "bio": "Community Member in the Technical track at GDG ON CAMPUS-SVREC.",
+      "status": "active",
+      "joinedAt": "2026-12-11",
+      "lastLoginAt": "2026-12-11T01:22:37.068Z",
+      "loginCount": 2,
+      "passwordHash": "dab5d6a691542f1853f5c9b82f41a016:b0eaffc1f2b6578310ec190d78885fcafcaf7cf91dba2c3e106450c4c44913a53f8d4ff252e51e4719d3a9de66a37c8aa0f1fad6f8bd53a3f8ad960bae775e12",
+      "placeholderAdmin": false
+    }
+  ],
+  "tasks": [],
+  "meetings": [],
+  "calendar": [
+    {
+      "id": "cal-0d34ef64",
+      "title": "hack fest",
+      "date": "2026-12-11",
+      "time": "10:00 IST",
+      "category": "Workshops/Events",
+      "location": "SVR Innovation Auditorium, SVREC",
+      "description": "",
+      "lead": "Lvprasad Erva"
+    }
+  ],
+  "events": [],
+  "resources": [],
+  "announcements": [],
+  "auditLogs": [
+    {
+      "id": "log-03716263",
+      "actorName": "LV Prasad Erva",
+      "actorRole": "admin",
+      "action": "Deleted task 'build a website'",
+      "target": "task-51ff1800",
+      "category": "Task",
+      "createdAt": "2026-12-12T00:16:02.158Z"
+    },
+    {
+      "id": "log-21ccce6e",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Removed announcement 'hack fest'",
+      "target": "ann-5a1a9d71",
+      "category": "System",
+      "createdAt": "2026-12-11T06:46:01.232Z"
+    },
+    {
+      "id": "log-74805650",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Pinned announcement 'hack fest'",
+      "target": "ann-5a1a9d71",
+      "category": "System",
+      "createdAt": "2026-12-11T06:45:50.819Z"
+    },
+    {
+      "id": "log-a8c813cf",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Allotted work 'build a website' to LV Prasad (Organizer · Technical)",
+      "target": "task-51ff1800",
+      "category": "Task",
+      "createdAt": "2026-12-11T06:43:52.105Z"
+    },
+    {
+      "id": "log-21af370f",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Added calendar milestone 'hack fest' on 2026-12-11",
+      "target": "cal-0d34ef64",
+      "category": "Calendar",
+      "createdAt": "2026-12-11T06:38:53.440Z"
+    },
+    {
+      "id": "log-53b69c1f",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Signed into GDG ON CAMPUS-SVREC workspace",
+      "target": "mem-e45b3dbb",
+      "category": "System",
+      "createdAt": "2026-12-11T01:52:32.394Z"
+    },
+    {
+      "id": "log-a3518e6c",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Updated access for Jaya Krishna: Community Member → Associate Team (member)",
+      "target": "mem-daa83c80",
+      "category": "Member",
+      "createdAt": "2026-12-11T01:46:31.846Z"
+    },
+    {
+      "id": "log-2331ab22",
+      "actorName": "Jaya Krishna",
+      "actorRole": "member",
+      "action": "Signed into GDG ON CAMPUS-SVREC workspace",
+      "target": "mem-daa83c80",
+      "category": "System",
+      "createdAt": "2026-12-11T01:22:37.071Z"
+    },
+    {
+      "id": "log-8227ec63",
+      "actorName": "Jaya Krishna",
+      "actorRole": "member",
+      "action": "Registered account (25am1a3131@svrec.ac.in) as Community Member · Technical · Artificial Intelligence & ML (2nd Year)",
+      "target": "mem-daa83c80",
+      "category": "Member",
+      "createdAt": "2026-12-11T01:22:36.979Z"
+    },
+    {
+      "id": "log-5ab15d02",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Removed gallery photo 'SVREC 24-Hour Solution Challenge Ideathon'",
+      "target": "gal-ideathon",
+      "category": "System",
+      "createdAt": "2026-12-10T14:58:45.550Z"
+    },
+    {
+      "id": "log-3de10219",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Removed gallery photo 'Android Compose & Firebase Study Jam'",
+      "target": "gal-android-jam",
+      "category": "System",
+      "createdAt": "2026-12-10T14:58:44.078Z"
+    },
+    {
+      "id": "log-6d45e2e5",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Removed gallery photo 'Applied AI & Gemini Codelab Track'",
+      "target": "gal-ai-summit",
+      "category": "System",
+      "createdAt": "2026-12-10T14:58:42.743Z"
+    },
+    {
+      "id": "log-9e53db82",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Cleared all temporary login lockouts (0)",
+      "target": "all-lockouts",
+      "category": "System",
+      "createdAt": "2026-12-10T13:30:24.584Z"
+    },
+    {
+      "id": "log-4343521a",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Cleared all temporary login lockouts (0)",
+      "target": "all-lockouts",
+      "category": "System",
+      "createdAt": "2026-12-10T13:30:23.431Z"
+    },
+    {
+      "id": "log-8d3d6773",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Cleared all temporary login lockouts (0)",
+      "target": "all-lockouts",
+      "category": "System",
+      "createdAt": "2026-12-10T13:30:22.110Z"
+    },
+    {
+      "id": "log-6c119835",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Cleared all temporary login lockouts (0)",
+      "target": "all-lockouts",
+      "category": "System",
+      "createdAt": "2026-12-10T13:30:19.632Z"
+    },
+    {
+      "id": "log-5d49256e",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Updated automated email rules (RSVP Confirmation: ON, Approval Mail: ON, Welcome Mail: ON)",
+      "target": "mail-settings",
+      "category": "Mail",
+      "createdAt": "2026-12-10T13:29:40.397Z"
+    },
+    {
+      "id": "log-a2bfd3de",
+      "actorName": "Lvprasad Erva",
+      "actorRole": "admin",
+      "action": "Reset password via Forgot Password (25am1a3134@svrec.ac.in)",
+      "target": "mem-e45b3dbb",
+      "category": "System",
+      "createdAt": "2026-12-10T13:25:12.546Z"
+    }
+  ],
+  "loginHistory": [
+    {
+      "id": "login-2157275f",
+      "email": "lvprasaderva@gmail.com",
+      "memberName": "LV Prasad Erva",
+      "eventType": "login_success",
+      "detail": "Signed in via Google (Admin)",
+      "createdAt": "2026-12-12T00:07:45.901Z"
+    },
+    {
+      "id": "login-b6a3a1c8",
+      "email": "25am1a3134@svrec.ac.in",
+      "memberName": "Lvprasad Erva",
+      "eventType": "login_success",
+      "detail": "Signed in via Google (Admin)",
+      "createdAt": "2026-12-11T09:36:56.631Z"
+    },
+    {
+      "id": "login-b7c21b56",
+      "email": "25am1a3134@svrec.ac.in",
+      "memberName": "Lvprasad Erva",
+      "eventType": "login_success",
+      "detail": "Signed in via Google (Admin)",
+      "createdAt": "2026-12-11T06:47:03.363Z"
+    },
+    {
+      "id": "login-b0a2ebb4",
+      "email": "25am1a3134@svrec.ac.in",
+      "memberName": "Lvprasad Erva",
+      "eventType": "login_success",
+      "detail": "Signed in via Google (Admin)",
+      "createdAt": "2026-12-11T06:40:36.509Z"
+    },
+    {
+      "id": "login-d8abb9a4",
+      "email": "25am1a3134@svrec.ac.in",
+      "memberName": "Lvprasad Erva",
+      "eventType": "login_success",
+      "detail": "Signed in via Google (Admin)",
+      "createdAt": "2026-12-11T06:37:39.488Z"
+    },
+    {
+      "id": "login-ee75eb65",
+      "email": "25am1a3134@svrec.ac.in",
+      "memberName": "Lvprasad Erva",
+      "eventType": "login_success",
+      "detail": "Signed in via Google (Admin)",
+      "createdAt": "2026-12-11T05:09:22.725Z"
+    },
+    {
+      "id": "login-19e8f60e",
+      "email": "25am1a3134@svrec.ac.in",
+      "memberName": "Lvprasad Erva",
+      "eventType": "login_success",
+      "detail": "Signed in as Admin (Organizer)",
+      "createdAt": "2026-12-11T01:52:32.393Z"
+    },
+    {
+      "id": "login-22d18fc1",
+      "email": "25am1a3131@svrec.ac.in",
+      "memberName": "Jaya Krishna",
+      "eventType": "login_success",
+      "detail": "Signed in as Community Member",
+      "createdAt": "2026-12-11T01:22:37.071Z"
+    },
+    {
+      "id": "login-5c31c3c7",
+      "email": "25am1a3131@svrec.ac.in",
+      "memberName": "Jaya Krishna",
+      "eventType": "registered",
+      "detail": "Registered new account as Community Member",
+      "createdAt": "2026-12-11T01:22:36.979Z"
+    },
+    {
+      "id": "login-693fb665",
+      "email": "25am1a3134@svrec.ac.in",
+      "memberName": "Lvprasad Erva",
+      "eventType": "password_reset",
+      "detail": "Password reset via Forgot Password verification code",
+      "createdAt": "2026-12-10T13:25:12.546Z"
+    },
+    {
+      "id": "login-9ddf43ea",
+      "email": "25am1a3134@svrec.ac.in",
+      "memberName": "Lvprasad Erva",
+      "eventType": "login_failed",
+      "detail": "Incorrect password (4 attempt(s) remaining)",
+      "createdAt": "2026-12-10T13:09:13.221Z"
+    },
+    {
+      "id": "login-c715c562",
+      "email": "25am1a3134@svrec.ac.in",
+      "memberName": "Lvprasad Erva",
+      "eventType": "login_failed",
+      "detail": "Incorrect password (3 attempt(s) remaining)",
+      "createdAt": "2026-12-10T05:39:27.142Z"
+    },
+    {
+      "id": "login-85c287b7",
+      "email": "25am1a3134@svrec.ac.in",
+      "memberName": "Lvprasad Erva",
+      "eventType": "login_failed",
+      "detail": "Incorrect password (4 attempt(s) remaining)",
+      "createdAt": "2026-12-10T05:27:32.483Z"
+    }
+  ],
+  "sessions": [
+    {
+      "tokenHash": "c8626e772cd56029e0b71107cfb28e63ad5cd3a8dc9833630b01e00ac68b055d",
+      "memberId": "mem-daa83c80",
+      "createdAt": "2026-12-11T01:22:36.976Z",
+      "expiresAt": "2026-12-18T01:22:36.976Z"
+    },
+    {
+      "tokenHash": "ada74f92f6e9525df331b830e0b9322d200b12d7fcdc658464de2b9d0e25e730",
+      "memberId": "mem-daa83c80",
+      "createdAt": "2026-12-11T01:22:37.069Z",
+      "expiresAt": "2026-12-18T01:22:37.069Z"
+    },
+    {
+      "tokenHash": "a535752c27d6c25c632920d968ef04059cac3c43a7f169bb71df8bc9bd3cb1be",
+      "memberId": "mem-e45b3dbb",
+      "createdAt": "2026-12-11T06:47:03.360Z",
+      "expiresAt": "2026-12-18T06:47:03.360Z"
+    },
+    {
+      "tokenHash": "be033035cd4a2293a7c155d0e0524001e85d7d33936cb7e21a5372184cf68b07",
+      "memberId": "mem-e45b3dbb",
+      "createdAt": "2026-12-11T09:36:56.629Z",
+      "expiresAt": "2026-12-18T09:36:56.629Z"
+    },
+    {
+      "tokenHash": "4f751fd6107fcff8839b1e42d5b87c9e5a6dbb2e1fb97e660ffbb0a2cee931f4",
+      "memberId": "mem-lvprasaderva",
+      "createdAt": "2026-12-12T00:07:45.898Z",
+      "expiresAt": "2026-12-19T00:07:45.898Z"
+    }
+  ],
+  "mailSettings": {
+    "autoSendEventConfirmation": true,
+    "autoSendApprovalEmail": true,
+    "autoSendWelcomeEmail": true,
+    "organizationSignature": "GDG ON CAMPUS-SVREC"
+  },
+  "emailLogs": [
+    {
+      "id": "mail-8cfcf5ac",
+      "category": "welcome",
+      "recipientName": "Jaya Krishna",
+      "recipientEmail": "25am1a3131@svrec.ac.in",
+      "subject": "Welcome to GDG ON CAMPUS-SVREC",
+      "bodyText": "Hello Jaya Krishna,\n\nWelcome to GDG ON CAMPUS-SVREC (SVR Engineering College, Nandyal)!\n\nYour official @svrec.ac.in account (25am1a3131@svrec.ac.in) is now active.\nRole  : Community Member\nTrack : Technical\n\nYou can now explore upcoming campus workshops, study jams, hackathons, and reserve seats directly from the GDG ON CAMPUS-SVREC portal.\n\nGDG ON CAMPUS-SVREC",
+      "bodyHtml": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Welcome to GDG ON CAMPUS-SVREC</title>\n</head>\n<body style=\"margin:0;padding:0;background-color:#F4F6F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;\">\n  <table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" style=\"background-color:#F4F6F9;padding:28px 14px;\">\n    <tr>\n      <td align=\"center\">\n        <table role=\"presentation\" width=\"600\" cellspacing=\"0\" cellpadding=\"0\" style=\"max-width:600px;width:100%;background-color:#FFFFFF;border:1px solid #E5E7EB;border-radius:10px;overflow:hidden;\">\n          <tr>\n            <td style=\"height:5px;background:linear-gradient(90deg,#4285F4 0%,#EA4335 33%,#FBBC04 66%,#34A853 100%);font-size:0;line-height:0;\">&nbsp;</td>\n          </tr>\n          <tr>\n            <td style=\"padding:24px 28px 16px 28px;border-bottom:1px solid #E5E7EB;\">\n              <div style=\"font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#4285F4;margin-bottom:6px;\">\n                Account Activated\n              </div>\n              <div style=\"font-size:20px;font-weight:700;color:#111827;line-height:1.3;\">\n                Welcome to GDG ON CAMPUS-SVREC\n              </div>\n              <div style=\"font-size:12px;color:#6B7280;margin-top:4px;\">\n                GDG ON CAMPUS-SVREC — SVR Engineering College, Nandyal\n              </div>\n            </td>\n          </tr>\n          <tr>\n            <td style=\"padding:24px 28px;font-size:14px;line-height:1.65;color:#1F2937;\">\n              \n    <p style=\"margin:0 0 14px 0;\">Hello <strong>Jaya Krishna</strong>,</p>\n    <p style=\"margin:0 0 16px 0;\">\n      Welcome to <strong>GDG ON CAMPUS-SVREC</strong>! Your official\n      <span style=\"font-family:ui-monospace,monospace;\">25am1a3131@svrec.ac.in</span> account is now active.\n    </p>\n    <div style=\"padding:14px 16px;border-radius:8px;background-color:#EFF6FF;border:1px solid #BFDBFE;font-size:13px;color:#1E3A8A;margin-bottom:16px;\">\n      <strong>Role:</strong> Community Member<br />\n      <strong>Track:</strong> Technical\n    </div>\n    <p style=\"margin:0;font-size:13px;color:#4B5563;\">\n      Watch for upcoming AI, Android, Cloud, and Web hands-on workshops co-hosted with CDC Nandyal.\n    </p>\n  \n            </td>\n          </tr>\n          <tr>\n            <td style=\"padding:18px 28px;background-color:#FAF9F6;border-top:1px solid #E5E7EB;font-size:12px;line-height:1.6;color:#4B5563;\">\n              <div style=\"font-weight:600;color:#111827;margin-bottom:4px;\">GDG ON CAMPUS-SVREC</div>\n              <div>Career Development Centre (CDC) &amp; GDG ON CAMPUS-SVREC · SVR Engineering College, Nandyal</div>\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>\n  </table>\n</body>\n</html>",
+      "status": "queued",
+      "channel": "queued",
+      "triggeredBy": "Auto-Welcome Trigger",
+      "createdAt": "2026-12-11T01:22:36.979Z"
+    }
+  ],
+  "gallery": [
+    {
+      "id": "gal-organizers",
+      "title": "GDG ON CAMPUS-SVREC — 2026–27 Organizers",
+      "category": "Leadership Posters",
+      "date": "29 Aug 2026",
+      "caption": "Official announcement poster introducing Bayatigeri Basavaraju (Media Manager), Theetla Swathi (Event Manager), and Akarapu Vasanth (Technical Manager).",
+      "src": "/assets/aistudio/gdg_organisers_5ece8766.jpeg",
+      "alt": "Official GDG ON CAMPUS-SVREC Organizers poster featuring Bayatigeri Basavaraju, Theetla Swathi, and Akarapu Vasanth",
+      "contain": true
+    },
+    {
+      "id": "gal-core-team",
+      "title": "GDG ON CAMPUS-SVREC — 2026–27 Core Team",
+      "category": "Leadership Posters",
+      "date": "29 Aug 2026",
+      "caption": "Official Core Team poster featuring Spandhana, E. LV Prasad, N. Haseena, M. Hidayathulla, and K. Sumathi.",
+      "src": "/assets/aistudio/gdg_core_team_f556dfaf.jpeg",
+      "alt": "Official GDG ON CAMPUS-SVREC Core Team poster featuring Spandhana, E. LV Prasad, N. Haseena, M. Hidayathulla, and K. Sumathi",
+      "contain": true
+    },
+    {
+      "id": "gal-svrec-campus",
+      "title": "SVR Engineering College Campus — Ayyaluru, Nandyal",
+      "category": "Campus & Workshops",
+      "date": "18 Oct 2026",
+      "caption": "Home to GDG ON CAMPUS-SVREC and the Career Development Centre (CDC), welcoming student builders across every engineering branch.",
+      "src": "/src/assets/images/hero_svrec_campus_1795709090810.jpg",
+      "alt": "SVR Engineering College campus main building facade in Ayyaluru, Nandyal"
+    }
+  ],
+  "teamSpotlights": [
+    {
+      "id": "basavaraju",
+      "order": "01",
+      "roman": "I",
+      "name": "Bayatigeri Basavaraju",
+      "badge": "Chapter Admin · Organizer",
+      "role": "GDG ON CAMPUS-SVREC Organizer",
+      "track": "Media Manager",
+      "group": "Organizer",
+      "photo": "/assets/team/basavaraju.jpg",
+      "email": "basavaraju@svrec.ac.in",
+      "linkedinUrl": "https://www.linkedin.com/in/basavarajubayatigeri",
+      "githubUrl": "https://github.com/bbasavaraju28",
+      "accentBar": "bg-[#FABB05]",
+      "accentHex": "#FABB05",
+      "badgeBg": "bg-[#FEF0C3] text-[#141824]",
+      "summary": "Leading chapter administration, media strategy, campus outreach, and visual communications for GDG ON CAMPUS-SVREC.",
+      "responsibilities": [
+        "Chapter Admin overseeing member approvals, event governance, and official communications.",
+        "Directing media coverage, brand storytelling, and campus partnership announcements.",
+        "Coordinating with SVREC Career Development Centre (CDC) for workshops and hackathons."
+      ],
+      "skills": [
+        "Leadership",
+        "Media Strategy",
+        "Community Building",
+        "Public Speaking"
+      ]
+    },
+    {
+      "id": "swathi",
+      "order": "02",
+      "roman": "II",
+      "name": "Theetla Swathi",
+      "badge": "Organizer",
+      "role": "GDG ON CAMPUS-SVREC Organizer",
+      "track": "Event Manager",
+      "group": "Organizer",
+      "photo": "/assets/team/swathi.jpg",
+      "email": "swathi@svrec.ac.in",
+      "linkedinUrl": "https://www.linkedin.com/in/swathi-theetla-b3949533b?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+      "githubUrl": "https://github.com/24am1a04b0-cloud",
+      "accentBar": "bg-[#1D5CE5]",
+      "accentHex": "#1D5CE5",
+      "badgeBg": "bg-[#D6E4FF] text-[#141824]",
+      "summary": "Planning and executing campus workshops, study jams, speaker sessions, and student registration workflows.",
+      "responsibilities": [
+        "Designing end-to-end event schedules, venue logistics, and participant check-ins.",
+        "Coordinating student volunteers, speaker hospitality, and post-event feedback.",
+        "Managing campus-wide workshop outreach across all engineering departments."
+      ],
+      "skills": [
+        "Event Management",
+        "Operations",
+        "Team Coordination",
+        "Campus Outreach"
+      ]
+    },
+    {
+      "id": "vasanth",
+      "order": "03",
+      "roman": "III",
+      "name": "Akarapu Vasanth",
+      "badge": "Organizer",
+      "role": "GDG ON CAMPUS-SVREC Organizer",
+      "track": "Technical Manager",
+      "group": "Organizer",
+      "photo": "/assets/team/vasanth.jpg",
+      "email": "vasanth@svrec.ac.in",
+      "linkedinUrl": "https://www.linkedin.com/in/akarapu-vasanth?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+      "githubUrl": "https://github.com/vasanth31d9",
+      "accentBar": "bg-[#34A853]",
+      "accentHex": "#34A853",
+      "badgeBg": "bg-[#CCEBD9] text-[#141824]",
+      "summary": "Architecting technical tracks, hands-on coding labs, Cloud & AI study jams, and project mentorship.",
+      "responsibilities": [
+        "Curating technical curricula across Android, Cloud, Web, and Gemini AI tracks.",
+        "Mentoring student teams during hackathons and technical project sprints.",
+        "Reviewing lab environments and speaker demos for hands-on sessions."
+      ],
+      "skills": [
+        "Google Cloud",
+        "Full-Stack Web",
+        "AI / ML",
+        "Technical Mentorship"
+      ]
+    },
+    {
+      "id": "spandhana",
+      "order": "04",
+      "roman": "IV",
+      "name": "Spandhana",
+      "badge": "Core Team",
+      "role": "Core Team Member",
+      "track": "Technical Track",
+      "group": "Core Team",
+      "photo": "/assets/team/spandhana.jpg",
+      "email": "spandanabobbla41@gmail.com",
+      "linkedinUrl": "https://www.linkedin.com/help/linkedin/",
+      "accentBar": "bg-[#EA4335]",
+      "accentHex": "#EA4335",
+      "badgeBg": "bg-[#FADBD8] text-[#141824]",
+      "summary": "Supporting hands-on technical workshops, peer coding sessions, and beginner onboarding at SVREC.",
+      "responsibilities": [
+        "Assisting students with lab setup during study jams and technical bootcamps.",
+        "Helping prepare starter repositories and workshop code walkthroughs."
+      ],
+      "skills": [
+        "Web Development",
+        "Problem Solving",
+        "Peer Mentoring"
+      ]
+    },
+    {
+      "id": "lvprasad",
+      "order": "05",
+      "roman": "V",
+      "name": "E. LV Prasad",
+      "badge": "Core Team",
+      "role": "Core Team Member",
+      "track": "Technical Track",
+      "group": "Core Team",
+      "photo": "/assets/team/lvprasad.jpg",
+      "email": "lvprasaderva@gmail.com",
+      "linkedinUrl": "https://www.linkedin.com/in/lakshmi-vara-prasad-erva-02633132b?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+      "githubUrl": "https://github.com/ELAKSHMIVARAPRASAD",
+      "accentBar": "bg-[#34A853]",
+      "accentHex": "#34A853",
+      "badgeBg": "bg-[#CCEBD9] text-[#141824]",
+      "summary": "Building developer demos, leading technical study jams, and guiding students on modern web & AI tools.",
+      "responsibilities": [
+        "Delivering hands-on sessions and troubleshooting live coding labs.",
+        "Collaborating on campus web platforms and technical project builds."
+      ],
+      "skills": [
+        "TypeScript",
+        "React & Firebase",
+        "Cloud & AI",
+        "System Design"
+      ]
+    },
+    {
+      "id": "haseena",
+      "order": "06",
+      "roman": "VI",
+      "name": "N. Haseena",
+      "badge": "Core Team",
+      "role": "Core Team Member",
+      "track": "Technical Track",
+      "group": "Core Team",
+      "photo": "/assets/team/haseena.jpg",
+      "email": "haseena@svrec.ac.in",
+      "accentBar": "bg-[#FABB05]",
+      "accentHex": "#FABB05",
+      "badgeBg": "bg-[#FEF0C3] text-[#141824]",
+      "summary": "Contributing to technical workshops, student project reviews, and community study groups.",
+      "responsibilities": [
+        "Facilitating hands-on coding checkpoints and beginner-friendly labs.",
+        "Supporting hackathon teams with technical documentation and demos."
+      ],
+      "skills": [
+        "Android & Kotlin",
+        "Python",
+        "Workshop Facilitation"
+      ]
+    },
+    {
+      "id": "hidayathulla",
+      "order": "07",
+      "roman": "VII",
+      "name": "M. Hidayathulla",
+      "badge": "Core Team",
+      "role": "Core Team Member",
+      "track": "Social Media Track",
+      "group": "Core Team",
+      "photo": "/assets/team/hidayathulla.jpg",
+      "email": "hidayathulla@svrec.ac.in",
+      "linkedinUrl": "https://www.linkedin.com/in/hidayathullamulla",
+      "githubUrl": "https://github.com/MULLAHIDAYATHULLA3268",
+      "accentBar": "bg-[#1D5CE5]",
+      "accentHex": "#1D5CE5",
+      "badgeBg": "bg-[#D6E4FF] text-[#141824]",
+      "summary": "Managing digital community engagement, event promotions, and social media highlights across campus.",
+      "responsibilities": [
+        "Publishing event announcements, recaps, and community spotlights.",
+        "Growing student participation across Instagram, LinkedIn, and WhatsApp channels."
+      ],
+      "skills": [
+        "Social Media",
+        "Content Strategy",
+        "Community Engagement"
+      ]
+    },
+    {
+      "id": "sumathi",
+      "order": "08",
+      "roman": "VIII",
+      "name": "K. Sumathi",
+      "badge": "Core Team",
+      "role": "Core Team Member",
+      "track": "Social Media Track",
+      "group": "Core Team",
+      "photo": "/assets/team/sumathi.jpg",
+      "email": "sumathi@svrec.ac.in",
+      "linkedinUrl": "https://www.linkedin.com/in/swathi-theetla-b3949533b?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+      "githubUrl": "https://github.com/24am1a04b0-cloud",
+      "accentBar": "bg-[#34A853]",
+      "accentHex": "#34A853",
+      "badgeBg": "bg-[#CCEBD9] text-[#141824]",
+      "summary": "Crafting event creatives, community announcements, and student engagement campaigns for GDG SVREC.",
+      "responsibilities": [
+        "Designing promotional visuals and event recap stories.",
+        "Coordinating digital outreach for upcoming workshops and study jams."
+      ],
+      "skills": [
+        "Visual Design",
+        "Digital Outreach",
+        "Event Storytelling"
+      ]
+    }
+  ]
+}

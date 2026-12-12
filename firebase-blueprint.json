@@ -1,0 +1,675 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized chapter administrator mapped by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@svrec\\.ac\\.in$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "CampusEvent": {
+      "title": "CampusEvent",
+      "description": "Public GDG on Campus SVREC event metadata stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "venue": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "domain": {
+          "type": "string",
+          "enum": ["Organizers", "Technical", "Social Media"]
+        },
+        "capacity": {
+          "type": "number"
+        },
+        "rsvpCount": {
+          "type": "number"
+        },
+        "registrationClosed": {
+          "type": "boolean"
+        },
+        "googleFormUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "date",
+        "venue",
+        "domain",
+        "capacity",
+        "rsvpCount",
+        "registrationClosed",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EventRegistration": {
+      "title": "EventRegistration",
+      "description": "Student registration record for a campus event. Contains PII isolated to the registering user and chapter admins.",
+      "type": "object",
+      "properties": {
+        "registrationId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "eventId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "attendeeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@svrec\\.ac\\.in$"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15,
+          "pattern": "^[0-9]{10}$"
+        },
+        "rollNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "department": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "approvalStatus": {
+          "type": "string",
+          "enum": ["pending", "approved", "declined"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "registrationId",
+        "eventId",
+        "userId",
+        "attendeeName",
+        "email",
+        "phone",
+        "rollNumber",
+        "department",
+        "approvalStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MemberPublicProfile": {
+      "title": "MemberPublicProfile",
+      "description": "Public directory card for a GDG SVREC chapter member (no personal email or phone).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "title": {
+          "type": "string",
+          "enum": ["Organizer", "Core Member", "Associate Team", "Community Member"]
+        },
+        "domain": {
+          "type": "string",
+          "enum": ["Organizers", "Technical", "Social Media"]
+        },
+        "department": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "year": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "title",
+        "domain",
+        "department",
+        "year",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MemberPrivateInfo": {
+      "title": "MemberPrivateInfo",
+      "description": "Isolated PII sub-document for a member, readable only by the owner or chapter admin.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@svrec\\.ac\\.in$"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 15
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "email", "updatedAt"]
+    },
+    "AdminActivityLog": {
+      "title": "AdminActivityLog",
+      "description": "Immutable administrative audit log entry.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Member", "Event", "Task", "Meeting", "Calendar", "Workspace", "System"]
+        },
+        "action": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "actorUid", "actorName", "category", "action", "createdAt"]
+    },
+    "WorkPermission": {
+      "title": "WorkPermission",
+      "description": "Admin-managed per-member permission record enabling selected Organizers, Core Team, and Associate Team members to access Work Allotment & Progress.",
+      "type": "object",
+      "properties": {
+        "memberKey": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "memberId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@svrec\\.ac\\.in$"
+        },
+        "title": {
+          "type": "string",
+          "enum": ["Organizer", "Core Member", "Associate Team"]
+        },
+        "domain": {
+          "type": "string",
+          "enum": ["Organizers", "Technical", "Social Media"]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "meetingsEnabled": {
+          "type": "boolean"
+        },
+        "roadmapEnabled": {
+          "type": "boolean"
+        },
+        "grantedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "memberKey",
+        "memberId",
+        "name",
+        "email",
+        "title",
+        "domain",
+        "enabled",
+        "meetingsEnabled",
+        "grantedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkAllotment": {
+      "title": "WorkAllotment",
+      "description": "Work deliverable allotted by Chapter Admin to a permitted Organizer, Core Member, or Associate Team member, with progress updates tracked in Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "domain": {
+          "type": "string",
+          "enum": ["Organizers", "Technical", "Social Media"]
+        },
+        "assigneeId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assigneeKey": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "assigneeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "assigneeEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@svrec\\.ac\\.in$"
+        },
+        "assigneeTitle": {
+          "type": "string",
+          "enum": ["Organizer", "Core Member", "Associate Team"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["High", "Medium", "Low"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "In Progress", "In Review", "Completed"]
+        },
+        "progress": {
+          "type": "number"
+        },
+        "deadline": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "submissionUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "progressNote": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": ["Pending Review", "Approved", "Needs Revision"]
+        },
+        "reviewFeedback": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "allottedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "allottedByName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "domain",
+        "assigneeId",
+        "assigneeKey",
+        "assigneeName",
+        "assigneeEmail",
+        "assigneeTitle",
+        "priority",
+        "status",
+        "progress",
+        "deadline",
+        "submissionUrl",
+        "progressNote",
+        "reviewStatus",
+        "reviewFeedback",
+        "allottedByUid",
+        "allottedByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TeamMeeting": {
+      "title": "TeamMeeting",
+      "description": "Internal chapter meeting minutes visible only to Admins and Firebase-enabled Organizers, Core Team, and Associate Team members.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "time": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "attendees": {
+          "type": "array",
+          "maxItems": 40,
+          "items": { "type": "string", "maxLength": 120 }
+        },
+        "discussionPoints": {
+          "type": "array",
+          "maxItems": 30,
+          "items": { "type": "string", "maxLength": 300 }
+        },
+        "decisionsMade": {
+          "type": "array",
+          "maxItems": 30,
+          "items": { "type": "string", "maxLength": 300 }
+        },
+        "actionItems": {
+          "type": "array",
+          "maxItems": 30,
+          "items": { "type": "string", "maxLength": 300 }
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "date",
+        "time",
+        "location",
+        "attendees",
+        "discussionPoints",
+        "decisionsMade",
+        "actionItems",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TeamRoadmapItem": {
+      "title": "TeamRoadmapItem",
+      "description": "Public chapter calendar entry readable by all visitors and editable only by Chapter Admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "time": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Workshops/Events",
+            "Core Meetings",
+            "Project Deadlines",
+            "Hackathons/Milestones"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "lead": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "date",
+        "time",
+        "category",
+        "location",
+        "description",
+        "lead",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role records keyed by Firebase Auth UID."
+    },
+    "/publicEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/CampusEvent" },
+      "description": "Public campus events published by GDG SVREC admins."
+    },
+    "/publicEvents/{eventId}/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/EventRegistration" },
+      "description": "PII-isolated event registration records scoped to their parent event."
+    },
+    "/memberProfiles/{memberId}": {
+      "schema": { "$ref": "#/entities/MemberPublicProfile" },
+      "description": "Public directory profiles with no personal email or phone."
+    },
+    "/memberPrivate/{memberId}": {
+      "schema": { "$ref": "#/entities/MemberPrivateInfo" },
+      "description": "Private contact information isolated from public directory reads."
+    },
+    "/adminActivityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminActivityLog" },
+      "description": "Append-only audit log of administrative actions."
+    },
+    "/workPermissions/{memberKey}": {
+      "schema": { "$ref": "#/entities/WorkPermission" },
+      "description": "Admin-selected per-member permission toggles in Firestore enabling Work & Progress and Meeting Minutes for Organizers, Core Team, and Associate Team members."
+    },
+    "/workAllotments/{taskId}": {
+      "schema": { "$ref": "#/entities/WorkAllotment" },
+      "description": "Admin-allotted work deliverables where only permitted assignees can view and update progress on their own tasks."
+    },
+    "/teamMeetings/{meetingId}": {
+      "schema": { "$ref": "#/entities/TeamMeeting" },
+      "description": "Internal chapter meeting summaries accessible only to Admins and enabled Organizers, Core Team, and Associate Team members."
+    },
+    "/teamRoadmap/{itemId}": {
+      "schema": { "$ref": "#/entities/TeamRoadmapItem" },
+      "description": "Public chapter calendar entries readable by everyone and editable only by Chapter Admins."
+    }
+  }
+}

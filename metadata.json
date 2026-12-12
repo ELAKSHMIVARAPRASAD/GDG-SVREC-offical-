@@ -1,0 +1,6 @@
+{
+  "name": "GDG on Campus — SVREC, Nandyal",
+  "description": "Executive operations, member directory, task hub, yearly roadmap, and campus event platform for Google Developer Groups on Campus at SVR Engineering College, Nandyal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
