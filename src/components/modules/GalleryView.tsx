@@ -305,7 +305,7 @@ export function GalleryView({ user, onNotify }: GalleryViewProps) {
           <>
             {lightbox && (
               <div
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4"
+                className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/80 backdrop-blur-sm p-4 font-ui-sans"
           role="dialog"
           aria-modal="true"
           aria-labelledby="gallery-lightbox-title"

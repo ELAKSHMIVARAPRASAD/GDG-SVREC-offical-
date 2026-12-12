@@ -837,7 +837,7 @@ export function EventsView({
           <>
             {rsvpTarget && (
               <div
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+                className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/75 backdrop-blur-sm p-4 font-ui-sans"
                 role="dialog"
           aria-modal="true"
           aria-labelledby="rsvp-modal-title"
@@ -1005,7 +1005,7 @@ export function EventsView({
       {/* Downloadable Registration Confirmation Slip Modal with Check-In QR Pass & Add to Google Calendar */}
       {receipt && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/75 backdrop-blur-sm p-4 font-ui-sans"
           role="dialog"
           aria-modal="true"
           aria-labelledby="slip-modal-title"
@@ -1125,7 +1125,7 @@ export function EventsView({
       {/* Admin Publish Event Modal */}
       {createOpen && isAdmin && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/75 backdrop-blur-sm p-4 font-ui-sans"
           role="dialog"
           aria-modal="true"
           onClick={() => setCreateOpen(false)}

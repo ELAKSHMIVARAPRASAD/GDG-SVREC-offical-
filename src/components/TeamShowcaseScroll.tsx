@@ -238,15 +238,24 @@ const TEAM_PROFILES: TeamProfile[] = [
   },
 ];
 
+function maskEmailForPublic(email: string): string {
+  const [local, domain] = email.split('@');
+  if (!local || !domain) return 'Members-only contact';
+  const visible = local.slice(0, Math.min(2, local.length));
+  return `${visible}${'*'.repeat(Math.max(3, Math.min(6, local.length - visible.length)))}@${domain}`;
+}
+
 function TeamSpotlightCard({
   person,
   onSelect,
   isAdmin,
+  isAuthenticated,
   onEdit,
 }: {
   person: TeamProfile;
   onSelect: (profile: TeamProfile) => void;
   isAdmin?: boolean;
+  isAuthenticated?: boolean;
   onEdit?: (profile: TeamProfile) => void;
 }) {
   const cardRef = useRef<HTMLElement | null>(null);
@@ -383,7 +392,7 @@ function TeamSpotlightCard({
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#5C606B] dark:text-[#9CA3AF]">
                 <Mail className="w-3.5 h-3.5 text-[#1D5CE5]" />
-                <span>{person.email}</span>
+                <span>{isAuthenticated ? person.email : maskEmailForPublic(person.email)}</span>
               </span>
               {person.linkedinUrl && (
                 <a
@@ -458,6 +467,27 @@ export function TeamShowcaseScroll({ onNavigate, user, onNotify }: TeamShowcaseS
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const isAdmin = user?.role === 'admin';
+  const isAuthenticated = Boolean(user);
+
+  useEffect(() => {
+    if (!selectedProfile && !editingProfile) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (editingProfile && !savingEdit) {
+          setEditingProfile(null);
+        } else if (selectedProfile) {
+          setSelectedProfile(null);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedProfile, editingProfile, savingEdit]);
 
   useEffect(() => {
     let active = true;
@@ -586,6 +616,7 @@ export function TeamShowcaseScroll({ onNavigate, user, onNotify }: TeamShowcaseS
             person={person}
             onSelect={setSelectedProfile}
             isAdmin={isAdmin}
+            isAuthenticated={isAuthenticated}
             onEdit={handleOpenEdit}
           />
         ))}
@@ -602,7 +633,7 @@ export function TeamShowcaseScroll({ onNavigate, user, onNotify }: TeamShowcaseS
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.22 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F1624]/70 backdrop-blur-xs p-4"
+            className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/75 backdrop-blur-sm p-4"
             role="dialog"
             aria-modal="true"
             aria-labelledby="team-detail-title"
@@ -635,7 +666,7 @@ export function TeamShowcaseScroll({ onNavigate, user, onNotify }: TeamShowcaseS
                 </button>
               </div>
 
-              <div className="overflow-y-auto p-6 space-y-5">
+              <div className="overflow-y-auto p-6 space-y-5 font-ui-sans">
                 <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
                   <div className="w-32 h-36 rounded-[14px] overflow-hidden border border-[#DFDCD2] dark:border-[#1E2638] shrink-0 bg-[#F5F3EB]">
                     <img
@@ -654,9 +685,13 @@ export function TeamShowcaseScroll({ onNavigate, user, onNotify }: TeamShowcaseS
                     <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1D5CE5]">
                       {selectedProfile.role} · {selectedProfile.track}
                     </div>
-                    <div className="inline-flex items-center gap-1.5 font-mono text-xs text-[#5C606B] dark:text-[#9CA3AF]">
-                      <Mail className="w-3.5 h-3.5" />
-                      <span>{selectedProfile.email}</span>
+                    <div className="inline-flex items-center gap-1.5 text-xs text-[#5C606B] dark:text-[#9CA3AF]">
+                      <Mail className="w-3.5 h-3.5 text-[#1D5CE5]" />
+                      <span>
+                        {isAuthenticated
+                          ? selectedProfile.email
+                          : `${maskEmailForPublic(selectedProfile.email)} (Sign in to view)`}
+                      </span>
                     </div>
                     {(selectedProfile.linkedinUrl || selectedProfile.githubUrl) && (
                       <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
@@ -723,16 +758,16 @@ export function TeamShowcaseScroll({ onNavigate, user, onNotify }: TeamShowcaseS
                 </div>
               </div>
 
-              <div className="px-6 py-4 border-t border-[#DFDCD2] dark:border-[#1E2638] bg-[#F5F3EB]/60 dark:bg-[#0B101B] flex items-center justify-between gap-3">
+              <div className="px-6 py-4 border-t border-[#DFDCD2] dark:border-[#1E2638] bg-[#F5F3EB]/60 dark:bg-[#0B101B] flex flex-wrap items-center justify-between gap-3 font-ui-sans">
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedProfile(null);
                     onNavigate('members');
                   }}
-                  className="text-xs font-semibold text-[#1D5CE5] hover:underline"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1D5CE5] hover:bg-[#174BB8] text-white text-xs font-semibold shadow-xs transition-colors"
                 >
-                  View in Team Directory →
+                  <span>View in Team Directory →</span>
                 </button>
                 <div className="flex items-center gap-2">
                   {isAdmin && (
@@ -752,7 +787,7 @@ export function TeamShowcaseScroll({ onNavigate, user, onNotify }: TeamShowcaseS
                   <button
                     type="button"
                     onClick={() => setSelectedProfile(null)}
-                    className="px-4 py-2 rounded-full bg-[#141824] dark:bg-[#1D5CE5] text-white text-xs font-medium"
+                    className="px-4 py-2 rounded-full border border-[#DFDCD2] dark:border-[#1E2638] bg-transparent hover:bg-white dark:hover:bg-[#172033] text-[#5C606B] dark:text-[#9CA3AF] text-xs font-medium transition-colors"
                   >
                     Close
                   </button>
@@ -771,7 +806,7 @@ export function TeamShowcaseScroll({ onNavigate, user, onNotify }: TeamShowcaseS
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F1624]/70 backdrop-blur-xs p-4"
+            className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/75 backdrop-blur-sm p-4 font-ui-sans"
             role="dialog"
             aria-modal="true"
             aria-labelledby="team-edit-title"

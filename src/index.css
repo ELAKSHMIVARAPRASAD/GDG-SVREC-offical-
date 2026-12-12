@@ -83,6 +83,10 @@
     font-family: var(--font-mono);
   }
 
+  .font-ui-sans {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
   /* Clear keyboard focus accessibility outline */
   a:focus-visible,
   button:focus-visible,

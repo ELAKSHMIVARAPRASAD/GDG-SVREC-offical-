@@ -140,7 +140,7 @@ export function AdminAccountModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/75 backdrop-blur-sm p-4 font-ui-sans"
       role="dialog"
       aria-modal="true"
       onClick={() => !saving && onClose()}
@@ -382,7 +382,7 @@ export function AdminPasswordResetModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/75 backdrop-blur-sm p-4 font-ui-sans"
       role="dialog"
       aria-modal="true"
       onClick={() => !saving && onClose()}
@@ -525,7 +525,7 @@ export function AdminRsvpEditModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/75 backdrop-blur-sm p-4 font-ui-sans"
       role="dialog"
       aria-modal="true"
       onClick={() => !saving && onClose()}
@@ -746,7 +746,7 @@ export function AdminEventModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/75 backdrop-blur-sm p-4 font-ui-sans"
       role="dialog"
       aria-modal="true"
       onClick={() => !saving && onClose()}
@@ -1011,7 +1011,7 @@ export function AdminAnnouncementModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/75 backdrop-blur-sm p-4 font-ui-sans"
       role="dialog"
       aria-modal="true"
       onClick={() => !saving && onClose()}
@@ -1160,7 +1160,7 @@ export function AdminTaskEditModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/75 backdrop-blur-sm p-4 font-ui-sans"
       role="dialog"
       aria-modal="true"
       onClick={() => !saving && onClose()}
@@ -1374,7 +1374,7 @@ export function AdminConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/75 backdrop-blur-sm p-4 font-ui-sans"
       role="dialog"
       aria-modal="true"
       onClick={() => !busy && onCancel()}

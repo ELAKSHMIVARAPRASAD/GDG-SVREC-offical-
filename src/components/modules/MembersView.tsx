@@ -567,7 +567,7 @@ export function MembersView({ user, onNotify }: MembersViewProps) {
           <>
             {selectedMember && (
               <div
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+                className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/75 backdrop-blur-sm p-4 font-ui-sans"
           role="dialog"
           aria-modal="true"
           aria-labelledby="member-profile-title"
@@ -677,7 +677,7 @@ export function MembersView({ user, onNotify }: MembersViewProps) {
       {/* Admin Add/Edit Member Modal */}
       {modalOpen && isAdmin && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-[#0F1624]/75 backdrop-blur-sm p-4 font-ui-sans"
           role="dialog"
           aria-modal="true"
           onClick={() => setModalOpen(false)}

@@ -403,7 +403,7 @@ export default function App() {
       <IntroMotionOverlay onComplete={() => setIntroCompleted(true)} />
       {/* Desktop Slide Bar */}
       <aside
-        className={`hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-[#F5F3EB] dark:bg-[#0F1624] border-r border-[#DFDCD2] dark:border-[#1E2638] z-30 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-[#F5F3EB] dark:bg-[#0F1624] border-r border-[#DFDCD2] dark:border-[#1E2638] z-30 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -421,11 +421,11 @@ export default function App() {
           >
             <BrandMark className="w-12 h-9 shrink-0 shadow-xs" />
             <div className="min-w-0">
-              <div className="font-sans text-[13px] font-semibold text-[#141824] dark:text-[#F5F3EB] truncate">
-                GDG on Campus · SVREC
+              <div className="font-ui-sans text-[14px] font-bold tracking-tight text-[#141824] dark:text-[#F5F3EB] whitespace-nowrap">
+                GDG SVREC
               </div>
-              <div className="text-[11px] text-[#5C606B] dark:text-[#9CA3AF] truncate">
-                Nandyal, Andhra Pradesh
+              <div className="font-ui-sans text-[11px] text-[#5C606B] dark:text-[#9CA3AF] whitespace-nowrap">
+                Nandyal · AP-518502
               </div>
             </div>
           </button>
@@ -481,10 +481,16 @@ export default function App() {
                 {user ? getInitials(user.name) : 'GV'}
               </div>
               <div className="min-w-0">
-                <div className="text-[13px] font-medium text-[#141824] dark:text-[#F5F3EB] truncate">
+                <div
+                  title={user ? user.name : 'Student Visitor'}
+                  className="font-ui-sans text-[13px] font-medium text-[#141824] dark:text-[#F5F3EB] truncate"
+                >
                   {user ? user.name : 'Student Visitor'}
                 </div>
-                <div className="text-xs text-[#5C606B] dark:text-[#9CA3AF] truncate">
+                <div
+                  title={user ? `${roleBadgeLabel} · ${user.domain}` : 'Events & Community'}
+                  className="font-ui-sans text-xs text-[#5C606B] dark:text-[#9CA3AF] truncate"
+                >
                   {user ? `${roleBadgeLabel} · ${user.domain}` : 'Events & Community'}
                 </div>
               </div>
@@ -645,7 +651,7 @@ export default function App() {
       {/* Main Content Area */}
       <div
         className={`flex-1 ${
-          sidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+          sidebarOpen ? 'lg:pl-72' : 'lg:pl-0'
         } transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col min-w-0`}
       >
         {/* Top 4-Color Accent Bar */}
@@ -681,14 +687,20 @@ export default function App() {
               onClick={() => handleNavigate('dashboard')}
               className="flex items-center gap-2.5 min-w-0"
             >
-              <BrandMark className="w-11 h-8 shrink-0 shadow-xs" />
+              <BrandMark
+                className={`w-11 h-8 shrink-0 shadow-xs ${sidebarOpen ? 'lg:hidden' : ''}`}
+              />
               <span className="font-sans font-medium text-sm text-[#141824] dark:text-[#F5F3EB] truncate lg:hidden">
                 GDG on Campus · SVREC
               </span>
-              <span className="hidden lg:inline text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5C606B] dark:text-[#9CA3AF]">
-                GDG on Campus · SVREC
-              </span>
-              <span className="hidden lg:inline text-[#DFDCD2] dark:text-[#1E2638]">/</span>
+              {!sidebarOpen && (
+                <>
+                  <span className="hidden lg:inline text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5C606B] dark:text-[#9CA3AF]">
+                    GDG on Campus · SVREC
+                  </span>
+                  <span className="hidden lg:inline text-[#DFDCD2] dark:text-[#1E2638]">/</span>
+                </>
+              )}
               <span className="hidden lg:inline font-serif text-base text-[#141824] dark:text-[#F5F3EB] truncate">
                 {currentNavLabel}
               </span>
