@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Calendar,
   ExternalLink,
@@ -560,10 +561,13 @@ export function MembersView({ user, onNotify }: MembersViewProps) {
         </EditorialStagger>
       )}
 
-      {/* Clickable Member Profile Modal (Esc-closable) */}
-      {selectedMember && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+      {/* Clickable Member Profile Modal & Admin Member Modal (Portaled to document.body) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            {selectedMember && (
+              <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="member-profile-title"
@@ -871,6 +875,9 @@ export function MembersView({ user, onNotify }: MembersViewProps) {
           </div>
         </div>
       )}
+          </>,
+          document.body
+        )}
     </div>
   );
 }

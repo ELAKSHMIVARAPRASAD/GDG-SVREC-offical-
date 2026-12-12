@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { User } from 'firebase/auth';
 import { motion } from 'motion/react';
 import {
@@ -126,12 +127,22 @@ export function AuthModal({
     setLoading(true);
     setError('');
     try {
-      const { user } = await googleSignIn();
-      if (user.email && !regEmail) setRegEmail(user.email);
-      if (user.displayName && !regName) setRegName(user.displayName);
-      if (user.email && !email) setEmail(user.email);
+      let activeGoogleUser = googleUser;
+      if (!activeGoogleUser) {
+        const resAuth = await googleSignIn();
+        activeGoogleUser = resAuth.user;
+      }
+      if (activeGoogleUser.email && !regEmail) setRegEmail(activeGoogleUser.email);
+      if (activeGoogleUser.displayName && !regName) setRegName(activeGoogleUser.displayName);
+      if (activeGoogleUser.email && !email) setEmail(activeGoogleUser.email);
 
-      const idToken = await user.getIdToken();
+      let idToken = await activeGoogleUser.getIdToken(true);
+      if (!idToken) {
+        const resAuth = await googleSignIn();
+        activeGoogleUser = resAuth.user;
+        idToken = await activeGoogleUser.getIdToken(true);
+      }
+
       const res = await apiRequest<{ token: string; user: AuthUser }>('/api/auth/firebase-login', {
         method: 'POST',
         body: JSON.stringify({ idToken }),
@@ -367,7 +378,7 @@ export function AuthModal({
         ? 'Community Member — Event registration & GDG ON CAMPUS-SVREC updates'
         : `${currentUser.title} — Internal team workspace, tasks & meetings`;
 
-  return (
+  return createPortal(
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -470,16 +481,25 @@ export function AuthModal({
               </div>
             </div>
             {googleUser ? (
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => {
-                  googleSignOut().catch(() => {});
-                }}
-                className="px-3 py-1.5 rounded-md border border-[#DFDCD2] dark:border-[#1E2638] text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E1E26] whitespace-nowrap shrink-0"
-              >
-                Disconnect
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {!currentUser && (
+                  <GoogleSignInButton
+                    onClick={handleGoogleConnect}
+                    disabled={loading}
+                    label="Sign in with Google"
+                  />
+                )}
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => {
+                    googleSignOut().catch(() => {});
+                  }}
+                  className="px-3 py-1.5 rounded-md border border-[#DFDCD2] dark:border-[#1E2638] text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E1E26] whitespace-nowrap"
+                >
+                  {currentUser ? 'Disconnect' : 'Switch'}
+                </button>
+              </div>
             ) : (
               <GoogleSignInButton
                 onClick={handleGoogleConnect}
@@ -1070,6 +1090,7 @@ export function AuthModal({
           )}
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body
   );
 }

@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { KeyRound, Save, ShieldAlert, X } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import type {
@@ -137,7 +138,7 @@ export function AdminAccountModal({
     }
   }
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
       role="dialog"
@@ -328,7 +329,8 @@ export function AdminAccountModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -378,7 +380,7 @@ export function AdminPasswordResetModal({
     }
   }
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
       role="dialog"
@@ -463,7 +465,8 @@ export function AdminPasswordResetModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -520,7 +523,7 @@ export function AdminRsvpEditModal({
     }
   }
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
       role="dialog"
@@ -643,7 +646,8 @@ export function AdminRsvpEditModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -740,7 +744,7 @@ export function AdminEventModal({
     }
   }
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
       role="dialog"
@@ -799,18 +803,14 @@ export function AdminEventModal({
               />
             </div>
             <div>
-              <label className={labelCls}>Track / Domain</label>
-              <select
-                value={domain}
-                onChange={(e) => setDomain(e.target.value as Domain)}
+              <label className={labelCls}>Venue</label>
+              <input
+                type="text"
+                required
+                value={venue}
+                onChange={(e) => setVenue(e.target.value)}
                 className={inputCls}
-              >
-                {DOMAINS.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
             <div>
               <label className={labelCls}>Start Time</label>
@@ -827,16 +827,6 @@ export function AdminEventModal({
                 type="text"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <label className={labelCls}>Venue</label>
-              <input
-                type="text"
-                required
-                value={venue}
-                onChange={(e) => setVenue(e.target.value)}
                 className={inputCls}
               />
             </div>
@@ -964,7 +954,8 @@ export function AdminEventModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -1018,7 +1009,7 @@ export function AdminAnnouncementModal({
     }
   }
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
       role="dialog"
@@ -1096,7 +1087,8 @@ export function AdminAnnouncementModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -1166,7 +1158,7 @@ export function AdminTaskEditModal({
     }
   }
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
       role="dialog"
@@ -1353,7 +1345,8 @@ export function AdminTaskEditModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

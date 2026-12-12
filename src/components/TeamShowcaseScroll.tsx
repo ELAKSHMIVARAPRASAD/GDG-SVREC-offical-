@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRight, Mail, Pencil, ShieldCheck, Sparkles, Upload, X } from 'lucide-react';
 import {
   AnimatePresence,
@@ -590,14 +591,17 @@ export function TeamShowcaseScroll({ onNavigate, user, onNotify }: TeamShowcaseS
         ))}
       </div>
 
-      {/* Individual Member Details Modal */}
-      <AnimatePresence>
-        {selectedProfile && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+      {/* Individual Member Details Modal & Admin Edit Lead Modal (Portaled to document.body) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            <AnimatePresence>
+              {selectedProfile && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.22 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F1624]/70 backdrop-blur-xs p-4"
             role="dialog"
             aria-modal="true"
@@ -992,6 +996,9 @@ export function TeamShowcaseScroll({ onNavigate, user, onNotify }: TeamShowcaseS
           </motion.div>
         )}
       </AnimatePresence>
+          </>,
+          document.body
+        )}
     </section>
   );
 }

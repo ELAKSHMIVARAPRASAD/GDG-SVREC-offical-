@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Calendar,
   CalendarPlus,
@@ -830,11 +831,14 @@ export function EventsView({
         </AnimatePresence>
       )}
 
-      {/* Student Registration Modal with Phone, Roll Number, Neutral Program Selector & Privacy Notice */}
-      {rsvpTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
-          role="dialog"
+      {/* Student Registration Modal, Slip Modal & Publish Event Modal (Portaled to document.body) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            {rsvpTarget && (
+              <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+                role="dialog"
           aria-modal="true"
           aria-labelledby="rsvp-modal-title"
           onClick={() => setRsvpTarget(null)}
@@ -1144,35 +1148,17 @@ export function EventsView({
               </button>
             </div>
             <form onSubmit={handleCreateEvent} className="p-6 overflow-y-auto space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Event Title
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="w-full px-3 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Track / Domain
-                  </label>
-                  <select
-                    value={domain}
-                    onChange={(e) => setDomain(e.target.value as Domain)}
-                    className="w-full px-3 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
-                  >
-                    {DOMAIN_LIST.map((d) => (
-                      <option key={d} value={d}>
-                        {d}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              <div>
+                <label className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Event Title
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
+                />
               </div>
 
               <div>
@@ -1321,6 +1307,9 @@ export function EventsView({
           </div>
         </div>
       )}
+          </>,
+          document.body
+        )}
     </div>
   );
 }

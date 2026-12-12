@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Calendar, Image as ImageIcon, Maximize2, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import type { AuthUser, GalleryItem } from '../../types';
@@ -298,10 +299,13 @@ export function GalleryView({ user, onNotify }: GalleryViewProps) {
         </AnimatePresence>
       )}
 
-      {/* Esc-closable Lightbox Modal */}
-      {lightbox && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4"
+      {/* Esc-closable Lightbox Modal & Admin Photo Modal (Portaled to document.body) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            {lightbox && (
+              <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="gallery-lightbox-title"
@@ -503,6 +507,9 @@ export function GalleryView({ user, onNotify }: GalleryViewProps) {
           </div>
         </div>
       )}
+          </>,
+          document.body
+        )}
     </div>
   );
 }
