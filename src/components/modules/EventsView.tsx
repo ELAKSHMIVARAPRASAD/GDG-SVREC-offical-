@@ -171,15 +171,29 @@ export function EventsView({
   const [speakerRole, setSpeakerRole] = useState('');
   const [capacity, setCapacity] = useState(140);
   const [description, setDescription] = useState('');
+  const [coverImage, setCoverImage] = useState('');
+  const [alsoAddToGallery, setAlsoAddToGallery] = useState(true);
   const [scheduleText, setScheduleText] = useState(
     '10:00 – 10:45 | Opening Keynote & Overview | GDG ON CAMPUS-SVREC Organizer\n11:00 – 13:00 | Hands-On Technical Lab | Core Team\n14:00 – 15:45 | Live Demos & Wrap-Up | Core Team'
   );
 
   const isAdmin = user?.role === 'admin';
 
-  useEffect(() => {
-    setActiveTab(initialTab);
-  }, [initialTab]);
+  function handleCoverPhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      onNotify('Please select an image smaller than 5 MB.', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setCoverImage(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
 
   // Close open modals with Escape key
   useEffect(() => {
@@ -420,6 +434,8 @@ export function EventsView({
           speakerRole,
           capacity,
           description,
+          coverImage: coverImage.trim() || undefined,
+          alsoAddToGallery: Boolean(coverImage.trim()) && alsoAddToGallery,
           schedule,
         }),
       });
@@ -430,6 +446,8 @@ export function EventsView({
       setTitle('');
       setTagline('');
       setDescription('');
+      setCoverImage('');
+      setAlsoAddToGallery(true);
       onNotify('Campus event published.');
       await loadEvents();
     } catch (err) {
@@ -1292,6 +1310,55 @@ export function EventsView({
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full px-3 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
                 />
+              </div>
+
+              <div className="p-3.5 rounded-lg bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-[13px] font-medium text-slate-700 dark:text-slate-300">
+                    Event Cover Photo / Poster (Shown as Cover Page · ≤5 MB or Link)
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1D5CE5] hover:bg-[#174BB8] text-white text-[11px] font-medium cursor-pointer">
+                    <span>Upload Photo (≤5 MB)</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleCoverPhotoUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  value={coverImage}
+                  onChange={(e) => setCoverImage(e.target.value)}
+                  placeholder="Paste image URL or upload a cover photo above"
+                  className="w-full px-3 py-2 text-sm rounded-md bg-white dark:bg-[#0F1624] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
+                />
+                {coverImage && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <img
+                      src={coverImage}
+                      alt="Event cover preview"
+                      className="h-20 w-32 object-cover rounded-md border border-[#DFDCD2] dark:border-[#1E2638]"
+                    />
+                    <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={alsoAddToGallery}
+                        onChange={(e) => setAlsoAddToGallery(e.target.checked)}
+                        className="rounded border-slate-300"
+                      />
+                      <span>Also add to Photo Gallery</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setCoverImage('')}
+                      className="text-xs text-[#EA4335] hover:underline"
+                    >
+                      Remove Photo
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div>
