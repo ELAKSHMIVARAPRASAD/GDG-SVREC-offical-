@@ -50,6 +50,8 @@ export function getActiveSmtpConfig(): SmtpRuntimeConfig | null {
   return loadSavedSmtpConfig();
 }
 
+export const DEFAULT_SENDER_EMAIL = 'lvprasaderva@gmail.com';
+
 export function getSmtpPublicStatus(): {
   configured: boolean;
   host: string;
@@ -58,7 +60,7 @@ export function getSmtpPublicStatus(): {
 } {
   const cfg = getActiveSmtpConfig();
   if (!cfg) {
-    return { configured: false, host: 'smtp.gmail.com', port: 465, user: '' };
+    return { configured: false, host: 'smtp.gmail.com', port: 465, user: DEFAULT_SENDER_EMAIL };
   }
   return {
     configured: true,

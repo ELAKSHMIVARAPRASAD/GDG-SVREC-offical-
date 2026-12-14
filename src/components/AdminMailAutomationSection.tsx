@@ -123,12 +123,13 @@ export function AdminMailAutomationSection({
 
   // Delivery channel choice
   const [smtpActive, setSmtpActive] = useState(Boolean(overview?.smtpConfigured));
-  const [smtpUser, setSmtpUser] = useState('');
+  const [smtpUser, setSmtpUser] = useState('lvprasaderva@gmail.com');
   const [smtpPass, setSmtpPass] = useState('');
   const [smtpHost, setSmtpHost] = useState('smtp.gmail.com');
   const [smtpPort, setSmtpPort] = useState(465);
   const [showAdvancedSmtp, setShowAdvancedSmtp] = useState(false);
   const [savingSmtp, setSavingSmtp] = useState(false);
+  const [testingSmtp, setTestingSmtp] = useState(false);
   const [smtpExpanded, setSmtpExpanded] = useState(false);
   const [deliveryChannel, setDeliveryChannel] = useState<'smtp' | 'gmail'>(
     overview?.smtpConfigured ? 'smtp' : 'gmail'
@@ -219,6 +220,21 @@ export function AdminMailAutomationSection({
       );
     } finally {
       setSavingSmtp(false);
+    }
+  }
+
+  async function handleSendTestEmail() {
+    setTestingSmtp(true);
+    try {
+      const res = await apiRequest<{ ok: boolean; message: string }>('/api/admin/mail/test', {
+        method: 'POST',
+        body: JSON.stringify({ to: smtpUser || 'lvprasaderva@gmail.com' }),
+      });
+      onNotify(res.message, 'success');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Test email failed.', 'error');
+    } finally {
+      setTestingSmtp(false);
     }
   }
 
@@ -754,7 +770,8 @@ export function AdminMailAutomationSection({
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <span className="text-[11px] text-slate-500 dark:text-[#9CA3AF]">
-              Sends via {smtpConfigured ? 'Auto-Send SMTP' : 'Connected Gmail'}
+              Sends from <strong>{smtpUser || 'lvprasaderva@gmail.com'}</strong> via{' '}
+              {smtpConfigured ? 'Auto-Send SMTP' : 'Connected Gmail'}
             </span>
             <button
               type="submit"
@@ -790,31 +807,42 @@ export function AdminMailAutomationSection({
           {smtpConfigured && !smtpExpanded ? (
             <div className="space-y-3">
               <p className="text-xs text-slate-600 dark:text-[#9CA3AF] leading-relaxed">
-                Automatic email sending is <strong className="text-[#34A853]">enabled</strong>
-                {smtpUser ? ` (${smtpUser})` : ''}. Every student who registers for an event
-                receives their confirmation email automatically.
+                Automatic email sending is <strong className="text-[#34A853]">enabled</strong> from{' '}
+                <strong>{smtpUser || 'lvprasaderva@gmail.com'}</strong>. Every student who
+                registers for an event receives their confirmation email automatically.
               </p>
-              <button
-                type="button"
-                onClick={() => setSmtpExpanded(true)}
-                className="px-3 py-1.5 rounded-md border border-[#DFDCD2] dark:border-[#1E2638] bg-white dark:bg-[#0F1624] text-xs font-medium text-[#141824] dark:text-[#F5F3EB]"
-              >
-                Update Sender Email / Password
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={testingSmtp}
+                  onClick={handleSendTestEmail}
+                  className="px-3 py-1.5 rounded-md bg-[#34A853] hover:bg-[#2B8A44] text-white text-xs font-medium disabled:opacity-60"
+                >
+                  {testingSmtp ? 'Sending Test...' : 'Send Test Email'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSmtpExpanded(true)}
+                  className="px-3 py-1.5 rounded-md border border-[#DFDCD2] dark:border-[#1E2638] bg-white dark:bg-[#0F1624] text-xs font-medium text-[#141824] dark:text-[#F5F3EB]"
+                >
+                  Update Password
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSaveSmtpConfig} className="space-y-2.5">
               <p className="text-[11px] text-slate-600 dark:text-[#9CA3AF] leading-relaxed">
-                Enter your Gmail &amp; 16-char{' '}
+                Pre-filled with <strong>{smtpUser || 'lvprasaderva@gmail.com'}</strong>. Paste your
+                16-char{' '}
                 <a
                   href="https://myaccount.google.com/apppasswords"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#1D5CE5] underline"
+                  className="text-[#1D5CE5] font-semibold underline"
                 >
                   Google App Password
                 </a>{' '}
-                once so event registration confirmations send automatically.
+                once to automate all event registration &amp; broadcast emails.
               </p>
               <input
                 type="email"

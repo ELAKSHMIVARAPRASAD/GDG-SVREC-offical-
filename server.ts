@@ -3818,6 +3818,31 @@ async function startServer() {
     res.json({ ok: true, smtpConfigured: isSmtpConfigured(), smtpStatus: getSmtpPublicStatus() });
   });
 
+  app.post('/api/admin/mail/test', requireAdmin, async (req: AuthedRequest, res) => {
+    const status = getSmtpPublicStatus();
+    const targetEmail = trimStr(req.body?.to, 160) || status.user || req.user?.email || 'lvprasaderva@gmail.com';
+    const tpl = buildInformationBroadcastEmail({
+      recipientName: req.user!.name,
+      subject: 'GDG ON CAMPUS-SVREC — Auto-Mail Test Successful',
+      headline: 'Automated Email Delivery Is Active',
+      messageBody: `This is a confirmation that automated emails from ${status.user || 'lvprasaderva@gmail.com'} are working properly. All event registrations and broadcasts will send automatically.`,
+      signature: store.getState().mailSettings.organizationSignature,
+    });
+    const dispatch = await dispatchEmailOrQueue({
+      to: targetEmail,
+      subject: tpl.subject,
+      text: tpl.text,
+      html: tpl.html,
+    });
+    if (dispatch.status !== 'sent') {
+      res.status(400).json({
+        error: dispatch.error || 'SMTP is not configured yet. Enter your 16-char Gmail App Password first.',
+      });
+      return;
+    }
+    res.json({ ok: true, message: `Test email sent to ${targetEmail}!` });
+  });
+
   app.patch('/api/admin/mail/settings', requireAdmin, (req: AuthedRequest, res) => {
     const state = store.getState();
     const current = state.mailSettings;
