@@ -147,6 +147,8 @@ export function EventsView({
 
   // RSVP modal (captures validated Name, Email, 10-digit Phone, Roll Number, Academic Program)
   const [rsvpTarget, setRsvpTarget] = useState<CampusEvent | null>(null);
+  const [rsvpAttendeeType, setRsvpAttendeeType] = useState<'campus' | 'outsider'>('campus');
+  const [rsvpCompany, setRsvpCompany] = useState('');
   const [rsvpName, setRsvpName] = useState('');
   const [rsvpEmail, setRsvpEmail] = useState('');
   const [rsvpPhone, setRsvpPhone] = useState('');
@@ -265,6 +267,8 @@ export function EventsView({
 
   function openRsvpModal(evt: CampusEvent) {
     setRsvpTarget(evt);
+    setRsvpAttendeeType('campus');
+    setRsvpCompany('');
     setRsvpName(user?.name ?? '');
     setRsvpEmail(user?.email ?? '');
     setRsvpPhone('');
@@ -286,21 +290,32 @@ export function EventsView({
         : cleanPhone;
     const cleanRoll = rsvpRollNumber.trim().toUpperCase().replace(/\s+/g, '');
 
-    if (!/^[^\s@]+@svrec\.ac\.in$/i.test(rsvpEmail.trim())) {
-      setRsvpError('Please use your official @svrec.ac.in email address to register.');
+    if (!rsvpName.trim() || rsvpName.trim().length < 2) {
+      setRsvpError('Please enter your full name.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(rsvpEmail.trim())) {
+      setRsvpError('Please enter a valid Gmail or email address to register.');
       return;
     }
     if (!/^[0-9]{10}$/.test(normalizedPhone)) {
       setRsvpError('Please enter a valid 10-digit mobile number.');
       return;
     }
-    if (!/^[A-Z0-9-]{4,24}$/.test(cleanRoll)) {
-      setRsvpError('Please enter a valid college roll number (e.g. 22AM1A0542).');
-      return;
-    }
-    if (!rsvpDept.trim()) {
-      setRsvpError('Please select your Academic Program.');
-      return;
+    if (rsvpAttendeeType === 'outsider') {
+      if (!rsvpCompany.trim() || rsvpCompany.trim().length < 2) {
+        setRsvpError('Please enter your Company / Organization name.');
+        return;
+      }
+    } else {
+      if (!/^[A-Z0-9-]{4,24}$/.test(cleanRoll)) {
+        setRsvpError('Please enter a valid college roll number (e.g. 22AM1A0542).');
+        return;
+      }
+      if (!rsvpDept.trim()) {
+        setRsvpError('Please select your Academic Program.');
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -310,11 +325,13 @@ export function EventsView({
         {
           method: 'POST',
           body: JSON.stringify({
+            attendeeType: rsvpAttendeeType,
+            companyName: rsvpAttendeeType === 'outsider' ? rsvpCompany.trim() : undefined,
             name: rsvpName.trim(),
             email: rsvpEmail.trim().toLowerCase(),
             phone: normalizedPhone,
-            rollNumber: cleanRoll,
-            department: rsvpDept.trim(),
+            rollNumber: rsvpAttendeeType === 'outsider' ? 'OUTSIDER' : cleanRoll,
+            department: rsvpAttendeeType === 'outsider' ? rsvpCompany.trim() : rsvpDept.trim(),
           }),
         }
       );
@@ -913,6 +930,37 @@ export function EventsView({
                 </div>
               )}
 
+              {/* Attendee Type Switcher: Campus Student vs Others (Outsider / Company) */}
+              <div className="space-y-1.5">
+                <span className="block text-[13px] font-medium text-slate-700 dark:text-slate-300">
+                  Participant Type
+                </span>
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-lg bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638]">
+                  <button
+                    type="button"
+                    onClick={() => setRsvpAttendeeType('campus')}
+                    className={`py-2 px-3 rounded-md text-xs font-semibold transition-colors ${
+                      rsvpAttendeeType === 'campus'
+                        ? 'bg-[#1D5CE5] text-white shadow-xs'
+                        : 'text-slate-700 dark:text-[#9CA3AF] hover:text-[#141824] dark:hover:text-[#F5F3EB]'
+                    }`}
+                  >
+                    SVREC Campus Student
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRsvpAttendeeType('outsider')}
+                    className={`py-2 px-3 rounded-md text-xs font-semibold transition-colors ${
+                      rsvpAttendeeType === 'outsider'
+                        ? 'bg-[#1D5CE5] text-white shadow-xs'
+                        : 'text-slate-700 dark:text-[#9CA3AF] hover:text-[#141824] dark:hover:text-[#F5F3EB]'
+                    }`}
+                  >
+                    Others (Outsider / Company)
+                  </button>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label
@@ -932,36 +980,63 @@ export function EventsView({
                     className="w-full px-3.5 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
                   />
                 </div>
-                <div>
-                  <label
-                    htmlFor="rsvp-roll"
-                    className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
-                  >
-                    College Roll Number
-                  </label>
-                  <input
-                    id="rsvp-roll"
-                    type="text"
-                    required
-                    value={rsvpRollNumber}
-                    onChange={(e) => setRsvpRollNumber(e.target.value.toUpperCase())}
-                    placeholder="e.g. 22AM1A0542"
-                    className="w-full px-3.5 py-2 text-sm font-mono uppercase rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
-                  />
-                </div>
+                {rsvpAttendeeType === 'campus' ? (
+                  <div>
+                    <label
+                      htmlFor="rsvp-roll"
+                      className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
+                    >
+                      College Roll Number
+                    </label>
+                    <input
+                      id="rsvp-roll"
+                      type="text"
+                      required
+                      value={rsvpRollNumber}
+                      onChange={(e) => setRsvpRollNumber(e.target.value.toUpperCase())}
+                      placeholder="e.g. 22AM1A0542"
+                      className="w-full px-3.5 py-2 text-sm font-mono uppercase rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
+                    />
+                  </div>
+                ) : (
+                  <div>
+                    <label
+                      htmlFor="rsvp-company"
+                      className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
+                    >
+                      Company / Organization Name
+                    </label>
+                    <input
+                      id="rsvp-company"
+                      type="text"
+                      required
+                      minLength={2}
+                      value={rsvpCompany}
+                      onChange={(e) => setRsvpCompany(e.target.value)}
+                      placeholder="e.g. Google, TCS, or Other College"
+                      className="w-full px-3.5 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
+                    />
+                  </div>
+                )}
               </div>
 
               <EmailReviewField
                 id="rsvp-email"
-                label="SVREC Email (@svrec.ac.in)"
+                label={
+                  rsvpAttendeeType === 'outsider'
+                    ? 'Gmail / Email Address'
+                    : 'Email Address (Gmail or @svrec.ac.in)'
+                }
                 value={rsvpEmail}
                 onChange={setRsvpEmail}
-                placeholder="student@svrec.ac.in"
+                placeholder={
+                  rsvpAttendeeType === 'outsider' ? 'yourname@gmail.com' : 'student@svrec.ac.in'
+                }
                 compact
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
+                <div className={rsvpAttendeeType === 'outsider' ? 'sm:col-span-2' : ''}>
                   <label
                     htmlFor="rsvp-phone"
                     className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
@@ -980,28 +1055,30 @@ export function EventsView({
                     className="w-full px-3.5 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
                   />
                 </div>
-                <div>
-                  <label
-                    htmlFor="rsvp-program"
-                    className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
-                  >
-                    Academic Program
-                  </label>
-                  <select
-                    id="rsvp-program"
-                    required
-                    value={rsvpDept}
-                    onChange={(e) => setRsvpDept(e.target.value)}
-                    className="w-full px-3.5 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
-                  >
-                    <option value="">Select Academic Program</option>
-                    {ACADEMIC_PROGRAMS.map((prog) => (
-                      <option key={prog} value={prog}>
-                        {prog}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                {rsvpAttendeeType === 'campus' && (
+                  <div>
+                    <label
+                      htmlFor="rsvp-program"
+                      className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
+                    >
+                      Academic Program
+                    </label>
+                    <select
+                      id="rsvp-program"
+                      required
+                      value={rsvpDept}
+                      onChange={(e) => setRsvpDept(e.target.value)}
+                      className="w-full px-3.5 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
+                    >
+                      <option value="">Select Academic Program</option>
+                      {ACADEMIC_PROGRAMS.map((prog) => (
+                        <option key={prog} value={prog}>
+                          {prog}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
 
               {/* Privacy Note */}

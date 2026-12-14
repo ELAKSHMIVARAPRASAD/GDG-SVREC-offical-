@@ -2615,17 +2615,24 @@ async function startServer() {
       return;
     }
 
+    const attendeeType = req.body?.attendeeType === 'outsider' ? 'outsider' : 'campus';
+    const companyName = trimStr(req.body?.companyName, 100);
     const name = trimStr(req.body?.name, 100) || req.user?.name || '';
     const email = (trimStr(req.body?.email, 160) || req.user?.email || '').toLowerCase();
     const department =
-      trimStr(req.body?.department, 60) || req.user?.department || 'SVREC Campus';
+      attendeeType === 'outsider'
+        ? companyName || trimStr(req.body?.department, 60) || 'External / Outsider'
+        : trimStr(req.body?.department, 60) || req.user?.department || 'SVREC Campus';
 
     const rawPhoneDigits = trimStr(req.body?.phone, 24).replace(/[\s\-()+]/g, '');
     const normalizedPhone =
       rawPhoneDigits.length === 12 && rawPhoneDigits.startsWith('91')
         ? rawPhoneDigits.slice(2)
         : rawPhoneDigits;
-    const rollNumber = trimStr(req.body?.rollNumber, 24).toUpperCase().replace(/\s+/g, '');
+    const rollNumber =
+      attendeeType === 'outsider'
+        ? 'OUTSIDER'
+        : trimStr(req.body?.rollNumber, 24).toUpperCase().replace(/\s+/g, '');
 
     if (!name || name.length < 2) {
       res.status(400).json({ error: 'Please enter your full name (at least 2 characters).' });
@@ -2634,7 +2641,7 @@ async function startServer() {
 
     if (!email || !SVREC_EMAIL_RE.test(email)) {
       res.status(400).json({
-        error: 'Please use your official @svrec.ac.in email address to register.',
+        error: 'Please enter a valid Gmail or email address to register.',
       });
       return;
     }
@@ -2644,7 +2651,14 @@ async function startServer() {
       return;
     }
 
-    if (!ROLL_NO_RE.test(rollNumber)) {
+    if (attendeeType === 'outsider') {
+      if (!companyName || companyName.length < 2) {
+        res.status(400).json({
+          error: 'Please enter your Company / Organization / College name.',
+        });
+        return;
+      }
+    } else if (!ROLL_NO_RE.test(rollNumber)) {
       res.status(400).json({
         error: 'Please enter a valid college roll number (e.g. 22AM1A0542).',
       });
@@ -2657,6 +2671,7 @@ async function startServer() {
     }
 
     if (
+      attendeeType !== 'outsider' &&
       event.rsvps.some(
         (r) => (r.rollNumber ?? '').toUpperCase().trim() === rollNumber
       )
