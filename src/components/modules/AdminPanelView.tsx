@@ -416,19 +416,22 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
     }
   }
 
-  async function handleToggleEventRegistration(evt: AdminEventSummary) {
-    const nextClosed = !evt.registrationClosed;
+  async function handleSetEventRegistrationClosed(
+    evt: AdminEventSummary,
+    targetClosed: boolean
+  ) {
+    if (Boolean(evt.registrationClosed) === targetClosed) return;
     setBusyId(evt.id);
     try {
       const res = await apiRequest<{ ok: boolean; id: string; registrationClosed: boolean }>(
         `/api/events/${evt.id}/registration`,
         {
           method: 'PATCH',
-          body: JSON.stringify({ closed: nextClosed }),
+          body: JSON.stringify({ closed: targetClosed }),
         }
       );
       const finalClosed =
-        typeof res?.registrationClosed === 'boolean' ? res.registrationClosed : nextClosed;
+        typeof res?.registrationClosed === 'boolean' ? res.registrationClosed : targetClosed;
       onNotify(
         finalClosed
           ? `Closed registrations for '${evt.title}'.`
@@ -1431,24 +1434,40 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
                             <td className="py-3 px-4 text-right whitespace-nowrap">
                               <div className="inline-flex items-center gap-1.5">
                                 {!evt.isPast && (
-                                  <button
-                                    type="button"
-                                    disabled={busyId === evt.id}
-                                    onClick={() => handleToggleEventRegistration(evt)}
-                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#DFDCD2] dark:border-[#1E2638] text-[11px] font-medium text-[#141824] dark:text-[#F5F3EB] hover:bg-slate-100 dark:hover:bg-[#1E1E26]"
+                                  <div
+                                    className="inline-flex items-center p-0.5 rounded-md border border-[#DFDCD2] dark:border-[#1E2638] bg-[#F5F3EB] dark:bg-[#0B101B]"
+                                    role="group"
+                                    aria-label="Registration status control"
                                   >
-                                    {evt.registrationClosed ? (
-                                      <>
-                                        <Unlock className="w-3 h-3 text-[#34A853]" />
-                                        <span>Open Registration</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Lock className="w-3 h-3 text-[#FABB05]" />
-                                        <span>Close Registration</span>
-                                      </>
-                                    )}
-                                  </button>
+                                    <button
+                                      type="button"
+                                      disabled={busyId === evt.id}
+                                      onClick={() => handleSetEventRegistrationClosed(evt, false)}
+                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-semibold transition-colors ${
+                                        !evt.registrationClosed
+                                          ? 'bg-[#34A853] text-white shadow-xs'
+                                          : 'text-slate-600 dark:text-[#9CA3AF] hover:text-[#141824] dark:hover:text-[#F5F3EB]'
+                                      }`}
+                                      title="Set registration Open"
+                                    >
+                                      <Unlock className="w-3 h-3" />
+                                      <span>Open</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={busyId === evt.id}
+                                      onClick={() => handleSetEventRegistrationClosed(evt, true)}
+                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-semibold transition-colors ${
+                                        evt.registrationClosed
+                                          ? 'bg-[#EA4335] text-white shadow-xs'
+                                          : 'text-slate-600 dark:text-[#9CA3AF] hover:text-[#141824] dark:hover:text-[#F5F3EB]'
+                                      }`}
+                                      title="Set registration Closed"
+                                    >
+                                      <Lock className="w-3 h-3" />
+                                      <span>Closed</span>
+                                    </button>
+                                  </div>
                                 )}
                                 <button
                                   type="button"
