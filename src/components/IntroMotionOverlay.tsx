@@ -8,13 +8,32 @@ interface IntroMotionOverlayProps {
   onComplete?: () => void;
 }
 
+const INTRO_SEEN_KEY = 'gdg_svrec_intro_seen';
+
 export function IntroMotionOverlay({ onComplete }: IntroMotionOverlayProps) {
-  const [phase, setPhase] = useState<'playing' | 'curtain' | 'done'>('playing');
+  const [phase, setPhase] = useState<'playing' | 'curtain' | 'done'>(() => {
+    try {
+      return window.sessionStorage.getItem(INTRO_SEEN_KEY) === '1' ? 'done' : 'playing';
+    } catch {
+      return 'playing';
+    }
+  });
   const [muted, setMuted] = useState(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
+  useEffect(() => {
+    if (phase === 'done') {
+      onComplete?.();
+    }
+  }, []);
+
   function triggerTransition() {
     if (phase !== 'playing') return;
+    try {
+      window.sessionStorage.setItem(INTRO_SEEN_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
     setPhase('curtain');
   }
 

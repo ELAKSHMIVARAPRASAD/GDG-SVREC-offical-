@@ -19,7 +19,32 @@ interface GalleryViewProps {
 export function GalleryView({ user, onNotify }: GalleryViewProps) {
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<'All' | 'Leadership Posters' | 'Campus & Workshops'>('All');
+  const [filter, setFilterState] = useState<'All' | 'Leadership Posters' | 'Campus & Workshops'>(
+    () => {
+      try {
+        const saved = window.sessionStorage.getItem('gdg_svrec_gallery_filter');
+        if (
+          saved === 'All' ||
+          saved === 'Leadership Posters' ||
+          saved === 'Campus & Workshops'
+        ) {
+          return saved;
+        }
+      } catch {
+        // ignore
+      }
+      return 'All';
+    }
+  );
+
+  function setFilter(next: 'All' | 'Leadership Posters' | 'Campus & Workshops') {
+    setFilterState(next);
+    try {
+      window.sessionStorage.setItem('gdg_svrec_gallery_filter', next);
+    } catch {
+      // ignore
+    }
+  }
   const [lightbox, setLightbox] = useState<GalleryItem | null>(null);
 
   // Admin Add / Edit Modal state

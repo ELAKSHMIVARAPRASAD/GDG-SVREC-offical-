@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   CalendarDays,
   CheckSquare,
@@ -172,7 +172,14 @@ export default function App() {
   const [sessionChecked, setSessionChecked] = useState(false);
   // Light mode default with a crisp dark mode switch
   const [darkMode, setDarkMode] = useState(false);
-  const [introCompleted, setIntroCompleted] = useState(false);
+  const [introCompleted, setIntroCompleted] = useState(() => {
+    try {
+      return window.sessionStorage.getItem('gdg_svrec_intro_seen') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const isInitialRouteMount = useRef(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -250,13 +257,57 @@ export default function App() {
     }
   }, [darkMode]);
 
-  // Dynamic <title> + instant scroll-to-top on every tab/route change (fixes blank screen on tab switch)
+  // Persist scroll position per path so page refresh continues right where the user left off
+  useEffect(() => {
+    let timer: number | undefined;
+    const saveScroll = () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        try {
+          window.sessionStorage.setItem(
+            `gdg_svrec_scroll_${window.location.pathname}`,
+            String(Math.round(window.scrollY))
+          );
+        } catch {
+          // ignore
+        }
+      }, 100);
+    };
+    window.addEventListener('scroll', saveScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', saveScroll);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, []);
+
+  // Dynamic <title> + scroll restoration on refresh vs scroll-to-top on tab switch
   useEffect(() => {
     const navMatch = NAV_ITEMS.find((n) => n.id === activeRoute);
     document.title =
       activeRoute === 'not-found'
         ? 'Page Not Found — GDG ON CAMPUS-SVREC'
         : (navMatch?.pageTitle ?? 'GDG ON CAMPUS-SVREC');
+
+    if (isInitialRouteMount.current) {
+      isInitialRouteMount.current = false;
+      try {
+        const raw = window.sessionStorage.getItem(`gdg_svrec_scroll_${window.location.pathname}`);
+        const savedY = raw ? Number(raw) : 0;
+        if (Number.isFinite(savedY) && savedY > 0) {
+          const restore = () => window.scrollTo({ top: savedY, left: 0, behavior: 'instant' as ScrollBehavior });
+          window.requestAnimationFrame(restore);
+          const t1 = window.setTimeout(restore, 120);
+          const t2 = window.setTimeout(restore, 380);
+          return () => {
+            window.clearTimeout(t1);
+            window.clearTimeout(t2);
+          };
+        }
+      } catch {
+        // ignore
+      }
+      return;
+    }
 
     if (!selectedEventId) {
       resetScrollTopInstant();

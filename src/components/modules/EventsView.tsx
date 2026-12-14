@@ -122,7 +122,26 @@ export function EventsView({
   const [events, setEvents] = useState<CampusEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [slowLoad, setSlowLoad] = useState(false);
-  const [activeTab, setActiveTab] = useState<'upcoming' | 'registered' | 'past'>(initialTab);
+  const [activeTab, setActiveTabState] = useState<'upcoming' | 'registered' | 'past'>(() => {
+    try {
+      const saved = window.sessionStorage.getItem('gdg_svrec_events_tab');
+      if (saved === 'upcoming' || saved === 'registered' || saved === 'past') {
+        return saved;
+      }
+    } catch {
+      // ignore
+    }
+    return initialTab;
+  });
+
+  function setActiveTab(tab: 'upcoming' | 'registered' | 'past') {
+    setActiveTabState(tab);
+    try {
+      window.sessionStorage.setItem('gdg_svrec_events_tab', tab);
+    } catch {
+      // ignore
+    }
+  }
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [expandedSchedule, setExpandedSchedule] = useState<Record<string, boolean>>({});
 

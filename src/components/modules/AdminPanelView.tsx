@@ -102,7 +102,31 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
     }
   });
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<AdminTab>('accounts');
+  const [activeTab, setActiveTabState] = useState<AdminTab>(() => {
+    try {
+      const saved = window.sessionStorage.getItem('gdg_svrec_admin_tab') as AdminTab | null;
+      if (
+        saved &&
+        ['accounts', 'rsvps', 'work', 'manage', 'activity', 'mail', 'workspace', 'firebase'].includes(
+          saved
+        )
+      ) {
+        return saved;
+      }
+    } catch {
+      // ignore
+    }
+    return 'accounts';
+  });
+
+  function setActiveTab(tab: AdminTab) {
+    setActiveTabState(tab);
+    try {
+      window.sessionStorage.setItem('gdg_svrec_admin_tab', tab);
+    } catch {
+      // ignore
+    }
+  }
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
