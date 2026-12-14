@@ -417,16 +417,22 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
   }
 
   async function handleToggleEventRegistration(evt: AdminEventSummary) {
+    const nextClosed = !evt.registrationClosed;
     setBusyId(evt.id);
     try {
-      await apiRequest(`/api/events/${evt.id}/registration`, {
-        method: 'PATCH',
-        body: JSON.stringify({ closed: !evt.registrationClosed }),
-      });
+      const res = await apiRequest<{ ok: boolean; id: string; registrationClosed: boolean }>(
+        `/api/events/${evt.id}/registration`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ closed: nextClosed }),
+        }
+      );
+      const finalClosed =
+        typeof res?.registrationClosed === 'boolean' ? res.registrationClosed : nextClosed;
       onNotify(
-        !evt.registrationClosed
+        finalClosed
           ? `Closed registrations for '${evt.title}'.`
-          : `Reopened registrations for '${evt.title}'.`
+          : `Opened registrations for '${evt.title}'.`
       );
       await loadAdminData();
     } catch (err) {
@@ -1434,12 +1440,12 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
                                     {evt.registrationClosed ? (
                                       <>
                                         <Unlock className="w-3 h-3 text-[#34A853]" />
-                                        <span>Open</span>
+                                        <span>Open Registration</span>
                                       </>
                                     ) : (
                                       <>
                                         <Lock className="w-3 h-3 text-[#FABB05]" />
-                                        <span>Close</span>
+                                        <span>Close Registration</span>
                                       </>
                                     )}
                                   </button>

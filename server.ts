@@ -2579,7 +2579,12 @@ async function startServer() {
       return;
     }
 
-    const closed = Boolean(req.body?.closed);
+    const closed =
+      typeof req.body?.closed === 'boolean'
+        ? req.body.closed
+        : typeof req.body?.registrationClosed === 'boolean'
+          ? req.body.registrationClosed
+          : !event.registrationClosed;
     event.registrationClosed = closed;
     store.logAudit({
       actorName: req.user!.name,

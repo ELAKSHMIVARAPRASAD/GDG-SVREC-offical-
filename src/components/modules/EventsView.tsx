@@ -404,15 +404,25 @@ export function EventsView({
   async function handleToggleRegistration(evt: CampusEvent) {
     const nextClosed = !evt.registrationClosed;
     try {
-      await apiRequest(`/api/events/${evt.id}/registration`, {
-        method: 'PATCH',
-        body: JSON.stringify({ closed: nextClosed }),
-      });
-      void toggleFirestoreEventRegistration(evt.id, nextClosed).catch(() => {});
+      const res = await apiRequest<{ ok: boolean; id: string; registrationClosed: boolean }>(
+        `/api/events/${evt.id}/registration`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ closed: nextClosed }),
+        }
+      );
+      const finalClosed =
+        typeof res?.registrationClosed === 'boolean' ? res.registrationClosed : nextClosed;
+      setEvents((prev) =>
+        prev.map((item) =>
+          item.id === evt.id ? { ...item, registrationClosed: finalClosed } : item
+        )
+      );
+      void toggleFirestoreEventRegistration(evt.id, finalClosed).catch(() => {});
       onNotify(
-        nextClosed
+        finalClosed
           ? `Closed registrations for "${evt.title}".`
-          : `Reopened registrations for "${evt.title}".`
+          : `Opened registrations for "${evt.title}".`
       );
       await loadEvents();
     } catch (err) {
@@ -734,19 +744,19 @@ export function EventsView({
                                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-[#DFDCD2] dark:border-[#1E2638] text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E1E26] transition-colors"
                                   title={
                                     evt.registrationClosed
-                                      ? 'Reopen event registration'
-                                      : 'Close event registration'
+                                      ? 'Click to open event registration'
+                                      : 'Click to close event registration'
                                   }
                                 >
                                   {evt.registrationClosed ? (
                                     <>
                                       <Unlock className="w-3.5 h-3.5 text-[#34A853]" />
-                                      <span className="hidden sm:inline">Reopen</span>
+                                      <span className="hidden sm:inline">Open Registration</span>
                                     </>
                                   ) : (
                                     <>
                                       <Lock className="w-3.5 h-3.5 text-[#EA4335]" />
-                                      <span className="hidden sm:inline">Close</span>
+                                      <span className="hidden sm:inline">Close Registration</span>
                                     </>
                                   )}
                                 </button>
