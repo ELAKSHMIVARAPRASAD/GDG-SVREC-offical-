@@ -307,6 +307,74 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
     }
   }
 
+  function handleClearRsvpsHistory() {
+    const isFiltered = eventFilter && eventFilter !== 'ALL';
+    const targetName = isFiltered
+      ? overview?.eventsSummary.find((e) => e.id === eventFilter)?.title || 'selected event'
+      : 'ALL events';
+    setConfirmState({
+      title: 'Clear Event Registrations?',
+      description: `This will permanently delete registration history for ${targetName} (member accounts and events stay intact).`,
+      confirmLabel: 'Clear Registrations',
+      danger: true,
+      run: async () => {
+        const q = isFiltered ? `?eventId=${encodeURIComponent(eventFilter)}` : '';
+        const res = await apiRequest<{ cleared: number }>(`/api/admin/history/rsvps${q}`, {
+          method: 'DELETE',
+        });
+        onNotify(`Cleared ${res.cleared} event registration(s).`);
+        await loadAdminData();
+      },
+    });
+  }
+
+  function handleClearLoginHistory() {
+    setConfirmState({
+      title: 'Clear Login History?',
+      description: 'This will remove all recorded login & failed sign-in history entries.',
+      confirmLabel: 'Clear Login History',
+      danger: true,
+      run: async () => {
+        const res = await apiRequest<{ cleared: number }>('/api/admin/history/logins', {
+          method: 'DELETE',
+        });
+        onNotify(`Cleared ${res.cleared} login history record(s).`);
+        await loadAdminData();
+      },
+    });
+  }
+
+  function handleClearAuditHistory() {
+    setConfirmState({
+      title: 'Clear Audit Activity Log?',
+      description: 'This will clear all recorded admin and system activity logs.',
+      confirmLabel: 'Clear Audit Log',
+      danger: true,
+      run: async () => {
+        const res = await apiRequest<{ cleared: number }>('/api/admin/history/audit', {
+          method: 'DELETE',
+        });
+        onNotify(`Cleared ${res.cleared} audit log record(s).`);
+        await loadAdminData();
+      },
+    });
+  }
+
+  function handleClearAllHistory() {
+    setConfirmState({
+      title: 'Clear All Old History?',
+      description:
+        'This will permanently clear Login History, Audit Logs, Email History, and all Event Registration records while keeping member accounts, events, and gallery photos intact.',
+      confirmLabel: 'Clear Everything',
+      danger: true,
+      run: async () => {
+        await apiRequest('/api/admin/history/all', { method: 'DELETE' });
+        onNotify('Cleared all login, event registration, mail, and audit history.');
+        await loadAdminData();
+      },
+    });
+  }
+
   async function handleUnlockAllLogins() {
     setBusyId('unlock-all');
     try {
@@ -796,19 +864,29 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
                 )}
 
                 {activeTab === 'events' && (
-                  <select
-                    value={eventFilter}
-                    onChange={(e) => setEventFilter(e.target.value)}
-                    aria-label="Filter by event"
-                    className="px-3 py-1.5 rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-xs text-[#141824] dark:text-[#F5F3EB] focus:outline-none focus:border-[#1D5CE5]"
-                  >
-                    <option value="ALL">All Events</option>
-                    {overview?.eventsSummary.map((evt) => (
-                      <option key={evt.id} value={evt.id}>
-                        {evt.title} ({evt.rsvpCount})
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={eventFilter}
+                      onChange={(e) => setEventFilter(e.target.value)}
+                      aria-label="Filter by event"
+                      className="px-3 py-1.5 rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-xs text-[#141824] dark:text-[#F5F3EB] focus:outline-none focus:border-[#1D5CE5]"
+                    >
+                      <option value="ALL">All Events</option>
+                      {overview?.eventsSummary.map((evt) => (
+                        <option key={evt.id} value={evt.id}>
+                          {evt.title} ({evt.rsvpCount})
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleClearRsvpsHistory}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#EA4335]/40 text-xs font-medium text-[#EA4335] hover:bg-[#EA4335]/10 whitespace-nowrap"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Clear Registrations</span>
+                    </button>
+                  </div>
                 )}
 
                 {activeTab === 'manage' && (
@@ -870,32 +948,60 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
                       </button>
                     </div>
                     {activityScope === 'logins' ? (
-                      <button
-                        type="button"
-                        disabled={busyId === 'unlock-all'}
-                        onClick={handleUnlockAllLogins}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#DFDCD2] dark:border-[#1E2638] text-xs font-medium text-[#34A853] hover:bg-[#34A853]/10 whitespace-nowrap"
-                      >
-                        <Unlock className="w-3.5 h-3.5" />
-                        <span>Clear Lockouts</span>
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          disabled={busyId === 'unlock-all'}
+                          onClick={handleUnlockAllLogins}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#DFDCD2] dark:border-[#1E2638] text-xs font-medium text-[#34A853] hover:bg-[#34A853]/10 whitespace-nowrap"
+                        >
+                          <Unlock className="w-3.5 h-3.5" />
+                          <span>Clear Lockouts</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleClearLoginHistory}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#EA4335]/40 text-xs font-medium text-[#EA4335] hover:bg-[#EA4335]/10 whitespace-nowrap"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Clear Login History</span>
+                        </button>
+                      </>
                     ) : (
-                      <select
-                        value={activityCategory}
-                        onChange={(e) => setActivityCategory(e.target.value)}
-                        aria-label="Filter activity category"
-                        className="px-3 py-1.5 rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-xs text-[#141824] dark:text-[#F5F3EB]"
-                      >
-                        <option value="ALL">All Categories</option>
-                        <option value="Member">Roles &amp; Members</option>
-                        <option value="Event">Events &amp; RSVPs</option>
-                        <option value="Task">Works &amp; Tasks</option>
-                        <option value="Meeting">Meetings</option>
-                        <option value="Calendar">Calendar</option>
-                        <option value="Mail">Mail &amp; Certificates</option>
-                        <option value="System">Logins &amp; System</option>
-                      </select>
+                      <>
+                        <select
+                          value={activityCategory}
+                          onChange={(e) => setActivityCategory(e.target.value)}
+                          aria-label="Filter activity category"
+                          className="px-3 py-1.5 rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-xs text-[#141824] dark:text-[#F5F3EB]"
+                        >
+                          <option value="ALL">All Categories</option>
+                          <option value="Member">Roles &amp; Members</option>
+                          <option value="Event">Events &amp; RSVPs</option>
+                          <option value="Task">Works &amp; Tasks</option>
+                          <option value="Meeting">Meetings</option>
+                          <option value="Calendar">Calendar</option>
+                          <option value="Mail">Mail &amp; Certificates</option>
+                          <option value="System">Logins &amp; System</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={handleClearAuditHistory}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#EA4335]/40 text-xs font-medium text-[#EA4335] hover:bg-[#EA4335]/10 whitespace-nowrap"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Clear Audit Log</span>
+                        </button>
+                      </>
                     )}
+                    <button
+                      type="button"
+                      onClick={handleClearAllHistory}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#EA4335] hover:bg-[#C5221F] text-white text-xs font-medium whitespace-nowrap"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Clear All History</span>
+                    </button>
                   </>
                 )}
 

@@ -4112,6 +4112,89 @@ async function startServer() {
     res.json(store.exportDatabaseData());
   });
 
+  app.delete('/api/admin/history/logins', requireAdmin, (req: AuthedRequest, res) => {
+    const state = store.getState();
+    const cleared = state.loginHistory?.length ?? 0;
+    state.loginHistory = [];
+    store.logAudit({
+      actorName: req.user!.name,
+      actorRole: 'admin',
+      action: `Cleared login history (${cleared} record(s))`,
+      target: 'login-history',
+      category: 'System',
+    });
+    store.commit();
+    res.json({ ok: true, cleared });
+  });
+
+  app.delete('/api/admin/history/audit', requireAdmin, (_req: AuthedRequest, res) => {
+    const state = store.getState();
+    const cleared = state.auditLogs?.length ?? 0;
+    state.auditLogs = [];
+    store.commit();
+    res.json({ ok: true, cleared });
+  });
+
+  app.delete('/api/admin/history/emails', requireAdmin, (req: AuthedRequest, res) => {
+    const state = store.getState();
+    const cleared = state.emailLogs?.length ?? 0;
+    state.emailLogs = [];
+    store.logAudit({
+      actorName: req.user!.name,
+      actorRole: 'admin',
+      action: `Cleared mail & certificate history (${cleared} record(s))`,
+      target: 'email-logs',
+      category: 'Mail',
+    });
+    store.commit();
+    res.json({ ok: true, cleared });
+  });
+
+  app.delete('/api/admin/history/rsvps', requireAdmin, (req: AuthedRequest, res) => {
+    const state = store.getState();
+    const eventId = trimStr(req.query?.eventId, 80);
+    let cleared = 0;
+    for (const evt of state.events) {
+      if (eventId && eventId !== 'ALL' && evt.id !== eventId) continue;
+      cleared += evt.rsvps.length;
+      evt.rsvps = [];
+      evt.rsvpCount = 0;
+    }
+    store.logAudit({
+      actorName: req.user!.name,
+      actorRole: 'admin',
+      action:
+        eventId && eventId !== 'ALL'
+          ? `Cleared ${cleared} event registration(s) for event ${eventId}`
+          : `Cleared all event registrations (${cleared} record(s))`,
+      target: eventId || 'all-rsvps',
+      category: 'Event',
+    });
+    store.commit();
+    res.json({ ok: true, cleared });
+  });
+
+  app.delete('/api/admin/history/all', requireAdmin, (_req: AuthedRequest, res) => {
+    const state = store.getState();
+    const logins = state.loginHistory?.length ?? 0;
+    const audits = state.auditLogs?.length ?? 0;
+    const emails = state.emailLogs?.length ?? 0;
+    let rsvps = 0;
+    for (const evt of state.events) {
+      rsvps += evt.rsvps.length;
+      evt.rsvps = [];
+      evt.rsvpCount = 0;
+    }
+    state.loginHistory = [];
+    state.auditLogs = [];
+    state.emailLogs = [];
+    store.commit();
+    res.json({
+      ok: true,
+      cleared: { logins, audits, emails, rsvps },
+    });
+  });
+
   app.post('/api/admin/database/import', requireAdmin, (req: AuthedRequest, res) => {
     const body = req.body as { data?: Record<string, unknown>; mode?: 'merge' | 'replace' };
     const payload = body?.data && typeof body.data === 'object' ? body.data : (req.body as Record<string, unknown>);

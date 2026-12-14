@@ -13,6 +13,7 @@ import {
   Send,
   Settings2,
   ShieldAlert,
+  Trash2,
   X,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
@@ -130,6 +131,7 @@ export function AdminMailAutomationSection({
   const [showAdvancedSmtp, setShowAdvancedSmtp] = useState(false);
   const [savingSmtp, setSavingSmtp] = useState(false);
   const [testingSmtp, setTestingSmtp] = useState(false);
+  const [clearingMailLogs, setClearingMailLogs] = useState(false);
   const [smtpExpanded, setSmtpExpanded] = useState(false);
   const [deliveryChannel, setDeliveryChannel] = useState<'smtp' | 'gmail'>(
     overview?.smtpConfigured ? 'smtp' : 'gmail'
@@ -220,6 +222,22 @@ export function AdminMailAutomationSection({
       );
     } finally {
       setSavingSmtp(false);
+    }
+  }
+
+  async function handleClearMailHistory() {
+    if (!window.confirm('Clear all automated mail & certificate delivery history?')) return;
+    setClearingMailLogs(true);
+    try {
+      const res = await apiRequest<{ cleared: number }>('/api/admin/history/emails', {
+        method: 'DELETE',
+      });
+      onNotify(`Cleared ${res.cleared} email history record(s).`, 'success');
+      await onRefresh();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Unable to clear email history.', 'error');
+    } finally {
+      setClearingMailLogs(false);
     }
   }
 
@@ -1509,6 +1527,17 @@ export function AdminMailAutomationSection({
               <option value="rsvp_status">RSVP Decisions</option>
               <option value="welcome">Welcome Mails</option>
             </select>
+            {emailLogs.length > 0 && (
+              <button
+                type="button"
+                disabled={clearingMailLogs}
+                onClick={handleClearMailHistory}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#EA4335]/40 text-xs font-medium text-[#EA4335] hover:bg-[#EA4335]/10 whitespace-nowrap disabled:opacity-60"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{clearingMailLogs ? 'Clearing...' : 'Clear Mail History'}</span>
+              </button>
+            )}
           </div>
         </div>
 
