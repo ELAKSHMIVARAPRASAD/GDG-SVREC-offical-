@@ -203,8 +203,9 @@ export async function googleSignIn(loginHint?: string): Promise<{
   } catch (err: unknown) {
     const code = (err as { code?: string })?.code || '';
     if (code === 'auth/unauthorized-domain') {
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
       throw new Error(
-        'Firebase Auth: "localhost" is not in Authorized Domains. Add "localhost" in Firebase Console → Authentication → Settings → Authorized domains, or sign in with your email & password / Forgot password.'
+        `Firebase Auth: "${host}" is not in Authorized Domains. Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains, or sign in with your email & password / Forgot password.`
       );
     }
     if (code === 'auth/popup-blocked') {

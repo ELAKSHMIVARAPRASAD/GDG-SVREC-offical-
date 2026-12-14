@@ -567,41 +567,6 @@ export function AuthModal({
                   </button>
                 </div>
               )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label
-                    htmlFor="reg-linkedin"
-                    className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
-                  >
-                    LinkedIn URL (Optional)
-                  </label>
-                  <input
-                    id="reg-linkedin"
-                    type="url"
-                    value={regLinkedin}
-                    onChange={(e) => setRegLinkedin(e.target.value)}
-                    placeholder="https://linkedin.com/in/username"
-                    className="w-full px-3 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB] focus:outline-none focus:border-[#1D5CE5]"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="reg-github"
-                    className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
-                  >
-                    GitHub URL (Optional)
-                  </label>
-                  <input
-                    id="reg-github"
-                    type="url"
-                    value={regGithub}
-                    onChange={(e) => setRegGithub(e.target.value)}
-                    placeholder="https://github.com/username"
-                    className="w-full px-3 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB] focus:outline-none focus:border-[#1D5CE5]"
-                  />
-                </div>
-              </div>
             </div>
           )}
 
