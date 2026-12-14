@@ -412,6 +412,7 @@ export function MembersView({ user, onNotify }: MembersViewProps) {
         </div>
       ) : (
         <EditorialStagger
+          immediate
           key={`${titleFilter}-${domainFilter}-${search}`}
           className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"
           stagger={0.045}

@@ -445,7 +445,7 @@ export function DashboardView({
                   onClick={() => onNavigate('events', nextEvent.id)}
                   className="px-5 py-2.5 rounded-full bg-[#1D5CE5] hover:bg-[#174BB8] text-white text-xs font-medium transition-all hover:-translate-y-0.5 whitespace-nowrap"
                 >
-                  {nextEvent.hasRsvped ? 'View Event' : 'Register Seat'}
+                  {nextEvent.hasRsvped || nextEvent.registrationClosed ? 'View Event' : 'Register Seat'}
                 </button>
               </div>
             </div>

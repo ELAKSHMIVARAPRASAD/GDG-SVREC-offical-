@@ -641,7 +641,7 @@ export function EventsView({
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
           >
-            <EditorialStagger className="space-y-6" stagger={0.08}>
+            <EditorialStagger immediate className="space-y-6" stagger={0.08}>
               {displayedEvents.map((evt) => {
                 const pct = Math.min(100, Math.round((evt.rsvpCount / Math.max(1, evt.capacity)) * 100));
                 const isExpanded = Boolean(expandedSchedule[evt.id]);

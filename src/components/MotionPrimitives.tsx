@@ -50,18 +50,21 @@ interface EditorialStaggerProps {
   children: React.ReactNode;
   className?: string;
   stagger?: number;
+  immediate?: boolean;
 }
 
 export function EditorialStagger({
   children,
   className,
   stagger = 0.065,
+  immediate = false,
 }: EditorialStaggerProps) {
   return (
     <motion.div
       initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.06 }}
+      {...(immediate
+        ? { animate: 'visible' }
+        : { whileInView: 'visible', viewport: { once: true, amount: 0.04 } })}
       variants={{
         hidden: {},
         visible: {
@@ -125,18 +128,18 @@ export function ClassicParallaxBanner({
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
-      className={`relative overflow-hidden ${className}`}
+      className={`relative ${className}`}
     >
-      <motion.div
-        aria-hidden="true"
-        style={{ rotate: ringRotate }}
-        className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full border border-dashed border-[#1D5CE5]/15 dark:border-[#60A5FA]/15"
-      />
-      <motion.div
-        aria-hidden="true"
-        style={{ y: orbY }}
-        className="pointer-events-none absolute -bottom-10 right-16 w-28 h-28 rounded-full bg-[#FABB05]/10 blur-2xl"
-      />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
+        <motion.div
+          style={{ rotate: ringRotate }}
+          className="absolute -top-16 -right-16 w-48 h-48 rounded-full border border-dashed border-[#1D5CE5]/15 dark:border-[#60A5FA]/15"
+        />
+        <motion.div
+          style={{ y: orbY }}
+          className="absolute -bottom-10 right-16 w-28 h-28 rounded-full bg-[#FABB05]/10 blur-2xl"
+        />
+      </div>
       <div className="relative z-10">{children}</div>
     </motion.div>
   );

@@ -239,7 +239,7 @@ export function GalleryView({ user, onNotify }: GalleryViewProps) {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
           >
-            <EditorialStagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" stagger={0.055}>
+            <EditorialStagger immediate className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" stagger={0.055}>
               {items.map((item) => (
                 <EditorialStaggerItem key={item.id} className="h-full">
                   <article
