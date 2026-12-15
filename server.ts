@@ -894,14 +894,44 @@ async function startServer() {
     // Security rule: public self-registration is strictly locked to 'Community Member'
     // (Admins can promote verified students to Core Member / Associate Team / Organizer in Admin Control).
     const title: MemberTitle = requestedAdmin ? 'Organizer' : 'Community Member';
-    const department = trimStr(req.body?.department, 60) || 'SVREC Campus';
+    const profileKind =
+      req.body?.profileKind === 'outsider'
+        ? 'outsider'
+        : req.body?.profileKind === 'other_college'
+          ? 'other_college'
+          : 'svrec';
+    const rollNumber = trimStr(req.body?.rollNumber, 24).toUpperCase().replace(/\s+/g, '');
+    const collegeName = trimStr(req.body?.collegeName, 120);
+    const companyName = trimStr(req.body?.companyName, 120);
+    const department = trimStr(req.body?.department, 100) || 'SVREC Campus';
     const year = trimStr(req.body?.year, 24) || '2nd Year';
     const githubUrl = sanitizeHttpUrl(req.body?.githubUrl);
     const linkedinUrl = sanitizeHttpUrl(req.body?.linkedinUrl);
-    const bio = trimStr(req.body?.bio, 400);
+    const rawBio = trimStr(req.body?.bio, 400);
+    const bio =
+      rawBio ||
+      (profileKind === 'svrec' && rollNumber
+        ? `SVREC Roll No: ${rollNumber}`
+        : profileKind === 'other_college' && collegeName
+          ? `Student at ${collegeName}`
+          : profileKind === 'outsider' && companyName
+            ? `Organization: ${companyName}`
+            : '');
 
     if (!name || !email) {
       res.status(400).json({ error: 'Please provide your name and email address.' });
+      return;
+    }
+    if (req.body?.profileKind === 'outsider' && companyName.length < 2) {
+      res.status(400).json({ error: 'Company / Organization Name is compulsory for outsiders.' });
+      return;
+    }
+    if (req.body?.profileKind === 'other_college' && collegeName.length < 2) {
+      res.status(400).json({ error: 'Please enter your College Name.' });
+      return;
+    }
+    if (req.body?.profileKind === 'svrec' && !ROLL_NO_RE.test(rollNumber)) {
+      res.status(400).json({ error: 'Please enter a valid SVREC Roll Number (e.g. 22AM1A0542).' });
       return;
     }
     if (
@@ -2620,14 +2650,23 @@ async function startServer() {
       return;
     }
 
-    const attendeeType = req.body?.attendeeType === 'outsider' ? 'outsider' : 'campus';
+    const rawType = req.body?.attendeeType;
+    const attendeeType: 'svrec' | 'other_college' | 'outsider' =
+      rawType === 'outsider'
+        ? 'outsider'
+        : rawType === 'other_college'
+          ? 'other_college'
+          : 'svrec';
     const companyName = trimStr(req.body?.companyName, 100);
+    const collegeName = trimStr(req.body?.collegeName, 120);
     const name = trimStr(req.body?.name, 100) || req.user?.name || '';
     const email = (trimStr(req.body?.email, 160) || req.user?.email || '').toLowerCase();
     const department =
       attendeeType === 'outsider'
         ? companyName || trimStr(req.body?.department, 60) || 'External / Outsider'
-        : trimStr(req.body?.department, 60) || req.user?.department || 'SVREC Campus';
+        : attendeeType === 'other_college'
+          ? trimStr(req.body?.department, 100) || collegeName || 'Other College'
+          : trimStr(req.body?.department, 60) || req.user?.department || 'SVREC Campus';
 
     const rawPhoneDigits = trimStr(req.body?.phone, 24).replace(/[\s\-()+]/g, '');
     const normalizedPhone =
@@ -2637,7 +2676,9 @@ async function startServer() {
     const rollNumber =
       attendeeType === 'outsider'
         ? 'OUTSIDER'
-        : trimStr(req.body?.rollNumber, 24).toUpperCase().replace(/\s+/g, '');
+        : attendeeType === 'other_college'
+          ? 'OTHER-COLLEGE'
+          : trimStr(req.body?.rollNumber, 24).toUpperCase().replace(/\s+/g, '');
 
     if (!name || name.length < 2) {
       res.status(400).json({ error: 'Please enter your full name (at least 2 characters).' });
@@ -2659,13 +2700,18 @@ async function startServer() {
     if (attendeeType === 'outsider') {
       if (!companyName || companyName.length < 2) {
         res.status(400).json({
-          error: 'Please enter your Company / Organization / College name.',
+          error: 'Company / Organization Name is compulsory for outsiders.',
         });
+        return;
+      }
+    } else if (attendeeType === 'other_college') {
+      if (!collegeName || collegeName.length < 2) {
+        res.status(400).json({ error: 'Please enter your College Name.' });
         return;
       }
     } else if (!ROLL_NO_RE.test(rollNumber)) {
       res.status(400).json({
-        error: 'Please enter a valid college roll number (e.g. 22AM1A0542).',
+        error: 'Please enter a valid SVREC roll number (e.g. 22AM1A0542).',
       });
       return;
     }
@@ -2676,7 +2722,7 @@ async function startServer() {
     }
 
     if (
-      attendeeType !== 'outsider' &&
+      attendeeType === 'svrec' &&
       event.rsvps.some(
         (r) => (r.rollNumber ?? '').toUpperCase().trim() === rollNumber
       )

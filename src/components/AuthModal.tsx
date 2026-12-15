@@ -37,6 +37,7 @@ type RegistrationAccountType = 'community' | 'admin';
 const ACADEMIC_PROGRAMS = [
   'Computer Science & Engineering',
   'Artificial Intelligence & ML',
+  'Artificial Intelligence & Data Science',
   'Electronics & Communication',
   'Electrical & Electronics',
   'Mechanical Engineering',
@@ -73,7 +74,9 @@ export function AuthModal({
   const [regDomain, setRegDomain] = useState<Domain>('Technical');
   const [regDept, setRegDept] = useState('');
   const [regYear, setRegYear] = useState('2nd Year');
-  const [regProfileKind, setRegProfileKind] = useState<'college' | 'outsider'>('college');
+  const [regProfileKind, setRegProfileKind] = useState<'svrec' | 'other_college' | 'outsider'>('svrec');
+  const [regRollNumber, setRegRollNumber] = useState('');
+  const [regCollegeName, setRegCollegeName] = useState('');
   const [regCompany, setRegCompany] = useState('');
   const [regLinkedin, setRegLinkedin] = useState('');
   const [regGithub, setRegGithub] = useState('');
@@ -215,6 +218,19 @@ export function AuthModal({
       setError('Password must be at least 6 characters.');
       return;
     }
+    const cleanRoll = regRollNumber.trim().toUpperCase().replace(/\s+/g, '');
+    if (regProfileKind === 'svrec' && !/^[A-Z0-9-]{4,24}$/.test(cleanRoll)) {
+      setError('Please enter your SVREC Roll Number (e.g. 22AM1A0542).');
+      return;
+    }
+    if (regProfileKind === 'other_college' && regCollegeName.trim().length < 2) {
+      setError('Please enter your College Name.');
+      return;
+    }
+    if (regProfileKind === 'outsider' && regCompany.trim().length < 2) {
+      setError('Company / Organization Name is compulsory for outsiders.');
+      return;
+    }
     setLoading(true);
     try {
       const isAdminChoice = regAccountType === 'admin' && adminSlotAvailable;
@@ -230,12 +246,17 @@ export function AuthModal({
             role: isAdminChoice ? 'admin' : 'member',
             title: isAdminChoice ? 'Organizer' : 'Community Member',
             domain: isAdminChoice ? 'Organizers' : regDomain,
+            profileKind: regProfileKind,
+            rollNumber: regProfileKind === 'svrec' ? cleanRoll : undefined,
+            collegeName: regProfileKind === 'other_college' ? regCollegeName.trim() : undefined,
+            companyName: regProfileKind === 'outsider' ? regCompany.trim() : undefined,
             department:
               regProfileKind === 'outsider'
-                ? regCompany.trim() || 'Outsider / External'
-                : regDept || 'SVREC Campus',
+                ? regCompany.trim()
+                : regProfileKind === 'other_college'
+                  ? `${regDept || 'Engineering'} (${regCollegeName.trim()})`
+                  : regDept || 'SVREC Campus',
             year: regProfileKind === 'outsider' ? 'Outsider' : regYear,
-            companyName: regProfileKind === 'outsider' ? regCompany.trim() : undefined,
             linkedinUrl: regLinkedin.trim(),
             githubUrl: regGithub.trim(),
           }),
@@ -246,10 +267,12 @@ export function AuthModal({
       setRegEmail('');
       setRegPassword('');
       setRegDept('');
+      setRegRollNumber('');
+      setRegCollegeName('');
       setRegCompany('');
       setRegLinkedin('');
       setRegGithub('');
-      setRegProfileKind('college');
+      setRegProfileKind('svrec');
       onAuthChange(res.user, res.message);
       onClose();
     } catch (err) {
@@ -837,22 +860,33 @@ export function AuthModal({
                 <label className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Who are you?
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
-                    onClick={() => setRegProfileKind('college')}
-                    className={`py-2 px-3 rounded-md border text-xs font-medium transition-colors ${
-                      regProfileKind === 'college'
+                    onClick={() => setRegProfileKind('svrec')}
+                    className={`py-2 px-2.5 rounded-md border text-xs font-medium transition-colors ${
+                      regProfileKind === 'svrec'
                         ? 'bg-[#1D5CE5] border-[#1D5CE5] text-white'
                         : 'bg-[#F5F3EB] dark:bg-[#0B101B] border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]'
                     }`}
                   >
-                    College Student
+                    SVREC Student
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRegProfileKind('other_college')}
+                    className={`py-2 px-2.5 rounded-md border text-xs font-medium transition-colors ${
+                      regProfileKind === 'other_college'
+                        ? 'bg-[#1D5CE5] border-[#1D5CE5] text-white'
+                        : 'bg-[#F5F3EB] dark:bg-[#0B101B] border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]'
+                    }`}
+                  >
+                    Other College
                   </button>
                   <button
                     type="button"
                     onClick={() => setRegProfileKind('outsider')}
-                    className={`py-2 px-3 rounded-md border text-xs font-medium transition-colors ${
+                    className={`py-2 px-2.5 rounded-md border text-xs font-medium transition-colors ${
                       regProfileKind === 'outsider'
                         ? 'bg-[#1D5CE5] border-[#1D5CE5] text-white'
                         : 'bg-[#F5F3EB] dark:bg-[#0B101B] border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]'
@@ -863,67 +897,110 @@ export function AuthModal({
                 </div>
               </div>
 
-              {regProfileKind === 'college' ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label
-                      htmlFor="reg-program"
-                      className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
-                    >
-                      Academic Program
-                    </label>
-                    <select
-                      id="reg-program"
-                      required
-                      value={regDept}
-                      onChange={(e) => setRegDept(e.target.value)}
-                      className="w-full px-3 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB] focus:outline-none focus:border-[#1D5CE5]"
-                    >
-                      <option value="">Select Academic Program</option>
-                      {ACADEMIC_PROGRAMS.map((prog) => (
-                        <option key={prog} value={prog}>
-                          {prog}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="reg-year"
-                      className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
-                    >
-                      Academic Year
-                    </label>
-                    <select
-                      id="reg-year"
-                      value={regYear}
-                      onChange={(e) => setRegYear(e.target.value)}
-                      className="w-full px-3 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB] focus:outline-none focus:border-[#1D5CE5]"
-                    >
-                      <option value="1st Year">1st Year</option>
-                      <option value="2nd Year">2nd Year</option>
-                      <option value="3rd Year">3rd Year</option>
-                      <option value="4th Year">4th Year</option>
-                      <option value="Passed Out">Passed Out</option>
-                    </select>
-                  </div>
-                </div>
-              ) : (
+              {regProfileKind === 'outsider' ? (
                 <div>
                   <label
                     htmlFor="reg-company"
                     className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                   >
-                    Company / Organization Name (Optional)
+                    Company / Organization Name *
                   </label>
                   <input
                     id="reg-company"
                     type="text"
+                    required
+                    minLength={2}
                     value={regCompany}
                     onChange={(e) => setRegCompany(e.target.value)}
-                    placeholder="Enter company name (optional)"
+                    placeholder="Enter your company or organization name"
                     className="w-full px-3.5 py-2.5 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB] focus:outline-none focus:border-[#1D5CE5]"
                   />
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {regProfileKind === 'svrec' ? (
+                    <div>
+                      <label
+                        htmlFor="reg-roll"
+                        className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
+                      >
+                        SVREC Roll Number *
+                      </label>
+                      <input
+                        id="reg-roll"
+                        type="text"
+                        required
+                        value={regRollNumber}
+                        onChange={(e) => setRegRollNumber(e.target.value.toUpperCase())}
+                        placeholder="e.g. 22AM1A0542"
+                        className="w-full px-3.5 py-2 text-sm font-mono uppercase rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB] focus:outline-none focus:border-[#1D5CE5]"
+                      />
+                    </div>
+                  ) : (
+                    <div>
+                      <label
+                        htmlFor="reg-college-name"
+                        className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
+                      >
+                        College Name *
+                      </label>
+                      <input
+                        id="reg-college-name"
+                        type="text"
+                        required
+                        minLength={2}
+                        value={regCollegeName}
+                        onChange={(e) => setRegCollegeName(e.target.value)}
+                        placeholder="Enter your college / university name"
+                        className="w-full px-3.5 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB] focus:outline-none focus:border-[#1D5CE5]"
+                      />
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label
+                        htmlFor="reg-program"
+                        className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
+                      >
+                        Academic Program
+                      </label>
+                      <select
+                        id="reg-program"
+                        required
+                        value={regDept}
+                        onChange={(e) => setRegDept(e.target.value)}
+                        className="w-full px-3 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB] focus:outline-none focus:border-[#1D5CE5]"
+                      >
+                        <option value="">Select Academic Program</option>
+                        {ACADEMIC_PROGRAMS.map((prog) => (
+                          <option key={prog} value={prog}>
+                            {prog}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="reg-year"
+                        className="block text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-1"
+                      >
+                        Academic Year
+                      </label>
+                      <select
+                        id="reg-year"
+                        value={regYear}
+                        onChange={(e) => setRegYear(e.target.value)}
+                        className="w-full px-3 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB] focus:outline-none focus:border-[#1D5CE5]"
+                      >
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="4th Year">4th Year</option>
+                        <option value="Passed Out">Passed Out</option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
               )}
 

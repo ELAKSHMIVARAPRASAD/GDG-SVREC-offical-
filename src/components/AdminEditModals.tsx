@@ -24,6 +24,7 @@ const ACADEMIC_PROGRAMS = [
   'SVREC Campus',
   'Computer Science & Engineering',
   'Artificial Intelligence & ML',
+  'Artificial Intelligence & Data Science',
   'Electronics & Communication',
   'Electrical & Electronics',
   'Mechanical Engineering',
