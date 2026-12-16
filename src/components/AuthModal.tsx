@@ -37,7 +37,8 @@ type RegistrationAccountType = 'community' | 'admin';
 const ACADEMIC_PROGRAMS = [
   'Computer Science & Engineering',
   'Artificial Intelligence & ML',
-  'Artificial Intelligence & Data Science',
+  'Artificial Intelligence',
+  'Data Science',
   'Electronics & Communication',
   'Electrical & Electronics',
   'Mechanical Engineering',
