@@ -444,3 +444,13 @@ export interface TeamSpotlightProfile {
   responsibilities: string[];
   skills: string[];
 }
+
+export interface LaunchState {
+  status: 'idle' | 'counting' | 'launched';
+  title: string;
+  subtitle?: string;
+  targetAt: string | null;
+  launchedAt?: string | null;
+  durationSeconds?: number;
+  updatedAt: string;
+}

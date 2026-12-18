@@ -36,6 +36,7 @@ import type {
   CalendarCategory,
   Domain,
   GalleryItem,
+  LaunchState,
   MailCategory,
   Member,
   MemberTitle,
@@ -460,6 +461,147 @@ async function startServer() {
       activeSessions: state.sessions.length,
       eventLoopLagMs,
     });
+  });
+
+  // =========================================================================
+  // WEBSITE LAUNCH COUNTDOWN & CELEBRATION ROUTES
+  // =========================================================================
+
+  function getNormalizedLaunchState(): LaunchState {
+    const state = store.getState();
+    const fallback: LaunchState = {
+      status: 'idle',
+      title: 'GDG ON CAMPUS-SVREC Official Launch',
+      subtitle: 'Empowering SVREC Developers · Nandyal',
+      targetAt: null,
+      launchedAt: null,
+      updatedAt: new Date().toISOString(),
+    };
+    const current = state.launchState ?? fallback;
+    if (
+      current.status === 'counting' &&
+      current.targetAt &&
+      Date.now() >= new Date(current.targetAt).getTime()
+    ) {
+      current.status = 'launched';
+      current.launchedAt = current.targetAt;
+      current.updatedAt = new Date().toISOString();
+      state.launchState = current;
+      store.commit();
+    }
+    return current;
+  }
+
+  app.get('/api/launch', (_req, res) => {
+    const launchState = getNormalizedLaunchState();
+    res.json({
+      launchState,
+      serverTime: new Date().toISOString(),
+    });
+  });
+
+  app.post('/api/admin/launch', requireAdmin, (req: AuthedRequest, res) => {
+    const action = req.body?.action;
+    const state = store.getState();
+    const prev = state.launchState;
+    const title =
+      trimStr(req.body?.title, 140) ||
+      prev?.title ||
+      'GDG ON CAMPUS-SVREC Official Launch';
+    const subtitle =
+      trimStr(req.body?.subtitle, 180) ||
+      prev?.subtitle ||
+      'Welcome to the SVREC Developer Community';
+    const now = Date.now();
+
+    if (action === 'start') {
+      let targetMs = 0;
+      const rawTargetAt = typeof req.body?.targetAt === 'string' ? req.body.targetAt.trim() : '';
+      const durationSec = Number(req.body?.durationSeconds);
+      if (rawTargetAt) {
+        const parsed = new Date(rawTargetAt).getTime();
+        if (!Number.isFinite(parsed) || parsed <= now + 1000) {
+          res.status(400).json({ error: 'Please choose a future target date/time.' });
+          return;
+        }
+        targetMs = parsed;
+      } else if (Number.isFinite(durationSec) && durationSec >= 3 && durationSec <= 30 * 24 * 3600) {
+        targetMs = now + Math.round(durationSec * 1000);
+      } else {
+        res.status(400).json({ error: 'Countdown duration must be between 3 seconds and 30 days.' });
+        return;
+      }
+
+      const nextState: LaunchState = {
+        status: 'counting',
+        title,
+        subtitle,
+        targetAt: new Date(targetMs).toISOString(),
+        launchedAt: null,
+        durationSeconds: Math.max(3, Math.round((targetMs - now) / 1000)),
+        updatedAt: new Date(now).toISOString(),
+      };
+      state.launchState = nextState;
+      store.logAudit({
+        actorName: req.user!.name,
+        actorRole: 'admin',
+        action: `Started website launch countdown (${nextState.durationSeconds}s) — "${title}"`,
+        target: 'website-launch',
+        category: 'System',
+      });
+      store.commit();
+      res.json({ launchState: nextState, serverTime: new Date(now).toISOString() });
+      return;
+    }
+
+    if (action === 'launch_now') {
+      const isoNow = new Date(now).toISOString();
+      const nextState: LaunchState = {
+        status: 'launched',
+        title,
+        subtitle,
+        targetAt: isoNow,
+        launchedAt: isoNow,
+        durationSeconds: 0,
+        updatedAt: isoNow,
+      };
+      state.launchState = nextState;
+      store.logAudit({
+        actorName: req.user!.name,
+        actorRole: 'admin',
+        action: `Launched website immediately with celebration — "${title}"`,
+        target: 'website-launch',
+        category: 'System',
+      });
+      store.commit();
+      res.json({ launchState: nextState, serverTime: isoNow });
+      return;
+    }
+
+    if (action === 'reset') {
+      const isoNow = new Date(now).toISOString();
+      const nextState: LaunchState = {
+        status: 'idle',
+        title,
+        subtitle,
+        targetAt: null,
+        launchedAt: null,
+        updatedAt: isoNow,
+      };
+      state.launchState = nextState;
+      store.logAudit({
+        actorName: req.user!.name,
+        actorRole: 'admin',
+        action: 'Reset website launch timer',
+        target: 'website-launch',
+        category: 'System',
+      });
+      store.commit();
+      res.json({ launchState: nextState, serverTime: isoNow });
+      return;
+    }
+
+    res.status(400).json({ error: 'Invalid launch action. Use start, launch_now, or reset.' });
   });
 
   // =========================================================================

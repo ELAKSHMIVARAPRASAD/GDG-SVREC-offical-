@@ -17,9 +17,11 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  Rocket,
   Search,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Trash2,
   Unlock,
   UserCog,
@@ -49,6 +51,7 @@ import type {
   CampusEvent,
   EventRsvpApprovalStatus,
   GalleryItem,
+  LaunchState,
   MeetingSummary,
   Member,
   MemberTitle,
@@ -74,7 +77,7 @@ interface AdminPanelViewProps {
   onNotify: (message: string, tone?: 'success' | 'error') => void;
 }
 
-type AdminTab = 'accounts' | 'events' | 'manage' | 'works' | 'mail' | 'activity' | 'workspace' | 'firebase';
+type AdminTab = 'accounts' | 'events' | 'manage' | 'works' | 'mail' | 'activity' | 'workspace' | 'firebase' | 'launch';
 
 const ROLE_TITLES: MemberTitle[] = [
   'Organizer',
@@ -107,7 +110,7 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
       const saved = window.sessionStorage.getItem('gdg_svrec_admin_tab') as AdminTab | null;
       if (
         saved &&
-        ['accounts', 'rsvps', 'work', 'manage', 'activity', 'mail', 'workspace', 'firebase'].includes(
+        ['accounts', 'rsvps', 'work', 'manage', 'activity', 'mail', 'workspace', 'firebase', 'launch'].includes(
           saved
         )
       ) {
@@ -160,6 +163,52 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
     run: () => Promise<void>;
   } | null>(null);
   const [confirmBusy, setConfirmBusy] = useState(false);
+
+  // Website Launch Panel state
+  const [launchState, setLaunchState] = useState<LaunchState | null>(null);
+  const [launchTitle, setLaunchTitle] = useState('GDG ON CAMPUS-SVREC Official Launch');
+  const [launchSubtitle, setLaunchSubtitle] = useState('Welcome to the SVREC Developer Community');
+  const [launchSeconds, setLaunchSeconds] = useState(30);
+  const [launchBusy, setLaunchBusy] = useState(false);
+
+  useEffect(() => {
+    apiRequest<{ launchState: LaunchState }>('/api/launch')
+      .then((res) => {
+        setLaunchState(res.launchState);
+        if (res.launchState?.title) setLaunchTitle(res.launchState.title);
+        if (res.launchState?.subtitle) setLaunchSubtitle(res.launchState.subtitle);
+      })
+      .catch(() => undefined);
+  }, []);
+
+  async function handleLaunchAction(action: 'start' | 'launch_now' | 'reset', overrideSeconds?: number) {
+    setLaunchBusy(true);
+    try {
+      const res = await apiRequest<{ launchState: LaunchState }>('/api/admin/launch', {
+        method: 'POST',
+        body: JSON.stringify({
+          action,
+          durationSeconds: action === 'start' ? (overrideSeconds ?? launchSeconds) : undefined,
+          title: launchTitle.trim() || 'GDG ON CAMPUS-SVREC Official Launch',
+          subtitle: launchSubtitle.trim() || 'Welcome to the SVREC Developer Community',
+        }),
+      });
+      setLaunchState(res.launchState);
+      window.dispatchEvent(new CustomEvent('gdg:launch-updated', { detail: res.launchState }));
+      onNotify(
+        action === 'start'
+          ? `Launch countdown started (${overrideSeconds ?? launchSeconds}s) across the entire website!`
+          : action === 'launch_now'
+            ? 'Website launched! Fireworks & paper blast triggered across all screens.'
+            : 'Launch timer reset.'
+      );
+      await loadAdminData();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Unable to update launch timer.', 'error');
+    } finally {
+      setLaunchBusy(false);
+    }
+  }
 
   const isAdmin = user?.role === 'admin';
 
@@ -840,6 +889,7 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
                     },
                     { id: 'workspace', label: 'Google Workspace' },
                     { id: 'firebase', label: 'Firebase & Import' },
+                    { id: 'launch', label: 'Website Launch' },
                   ] as const
                 ).map((t) => (
                   <button
@@ -1783,6 +1833,146 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
                 onRefresh={loadAdminData}
                 onNotify={onNotify}
               />
+            )}
+
+            {/* TAB 9: WEBSITE LAUNCH & FIREWORKS TIMER */}
+            {activeTab === 'launch' && (
+              <div className="p-6 space-y-6 font-ui-sans">
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#DFDCD2] dark:border-[#1E2638]">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#1D5CE5]/10 border border-[#1D5CE5]/30 flex items-center justify-center">
+                      <Rocket className="w-5 h-5 text-[#1D5CE5]" />
+                    </div>
+                    <div>
+                      <h3 className="font-display text-base font-semibold text-[#141824] dark:text-[#F5F3EB]">
+                        Website Launch Countdown &amp; Celebration
+                      </h3>
+                      <p className="text-xs text-slate-600 dark:text-[#9CA3AF]">
+                        Start a live countdown visible on every page of the website. When the timer
+                        ends, fireworks and paper confetti blast across the screen!
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      launchState?.status === 'counting'
+                        ? 'bg-[#FABB05]/20 text-[#9A6700] dark:text-[#FABB05]'
+                        : launchState?.status === 'launched'
+                          ? 'bg-[#34A853]/15 text-[#34A853]'
+                          : 'bg-slate-100 dark:bg-[#0B101B] text-slate-600 dark:text-[#9CA3AF]'
+                    }`}
+                  >
+                    Status:{' '}
+                    {launchState?.status === 'counting'
+                      ? 'Countdown Running'
+                      : launchState?.status === 'launched'
+                        ? 'Launched'
+                        : 'Idle'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Launch Title
+                    </label>
+                    <input
+                      type="text"
+                      value={launchTitle}
+                      onChange={(e) => setLaunchTitle(e.target.value)}
+                      placeholder="GDG ON CAMPUS-SVREC Official Launch"
+                      className="w-full px-3.5 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Celebration Subtitle
+                    </label>
+                    <input
+                      type="text"
+                      value={launchSubtitle}
+                      onChange={(e) => setLaunchSubtitle(e.target.value)}
+                      placeholder="Welcome to the SVREC Developer Community"
+                      className="w-full px-3.5 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
+                    />
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-lg bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] space-y-3">
+                  <div className="text-xs font-semibold text-[#141824] dark:text-[#F5F3EB]">
+                    Countdown Timer Duration
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {[
+                      { label: '10 sec (Quick Test)', sec: 10 },
+                      { label: '30 sec', sec: 30 },
+                      { label: '1 min', sec: 60 },
+                      { label: '5 min', sec: 300 },
+                      { label: '15 min', sec: 900 },
+                    ].map((preset) => (
+                      <button
+                        key={preset.sec}
+                        type="button"
+                        onClick={() => setLaunchSeconds(preset.sec)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                          launchSeconds === preset.sec
+                            ? 'bg-[#1D5CE5] border-[#1D5CE5] text-white'
+                            : 'bg-white dark:bg-[#0F1624] border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                    <div className="flex items-center gap-1.5 ml-auto">
+                      <label className="text-xs text-slate-600 dark:text-[#9CA3AF]">
+                        Custom (sec):
+                      </label>
+                      <input
+                        type="number"
+                        min={3}
+                        max={2592000}
+                        value={launchSeconds}
+                        onChange={(e) => setLaunchSeconds(Math.max(3, Number(e.target.value) || 10))}
+                        className="w-24 px-2.5 py-1.5 text-xs font-mono rounded-md bg-white dark:bg-[#0F1624] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={launchBusy}
+                    onClick={() => handleLaunchAction('start')}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1D5CE5] hover:bg-[#174BB8] text-white text-xs font-semibold shadow-xs disabled:opacity-60"
+                  >
+                    <Rocket className="w-4 h-4" />
+                    <span>
+                      {launchBusy ? 'Starting...' : `Start ${launchSeconds}s Launch Countdown`}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={launchBusy}
+                    onClick={() => handleLaunchAction('launch_now')}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#34A853] hover:bg-[#2B8A44] text-white text-xs font-semibold shadow-xs disabled:opacity-60"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>Launch Now + Blast Fireworks</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={launchBusy}
+                    onClick={() => handleLaunchAction('reset')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-[#DFDCD2] dark:border-[#1E2638] text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E1E26] disabled:opacity-60"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-[#EA4335]" />
+                    <span>Reset / Hide Timer</span>
+                  </button>
+                </div>
+              </div>
             )}
           </section>
 

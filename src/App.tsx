@@ -25,6 +25,7 @@ import type { AuthModalTab } from './components/AuthModal';
 import { BrandMark } from './components/BrandMark';
 import { CodeOfConductModal } from './components/CodeOfConductModal';
 import { IntroMotionOverlay } from './components/IntroMotionOverlay';
+import { LaunchCelebrationOverlay } from './components/LaunchCelebrationOverlay';
 import { ScrollProgressBar } from './components/MotionPrimitives';
 import { AdminPanelView } from './components/modules/AdminPanelView';
 import { CalendarView } from './components/modules/CalendarView';
@@ -451,6 +452,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F5F3EB] dark:bg-[#0B101B] text-[#141824] dark:text-[#F5F3EB] flex">
       <ScrollProgressBar />
+      <LaunchCelebrationOverlay />
       <IntroMotionOverlay onComplete={() => setIntroCompleted(true)} />
       {/* Desktop Slide Bar */}
       <aside

@@ -10,6 +10,7 @@ import type {
   CampusEvent,
   EmailLogEntry,
   GalleryItem,
+  LaunchState,
   MailAutomationSettings,
   MeetingSummary,
   Member,
@@ -62,6 +63,7 @@ export interface DatabaseState {
   resources: ResourceItem[];
   gallery?: GalleryItem[];
   teamSpotlights?: TeamSpotlightProfile[];
+  launchState?: LaunchState;
   announcements: Announcement[];
   auditLogs: AuditLogEntry[];
   loginHistory: AdminLoginRecord[];
