@@ -49,11 +49,20 @@ function formatCountdown(ms: number): { days: number; hours: string; minutes: st
   };
 }
 
-export function LaunchCelebrationOverlay({ isAdmin = false }: { isAdmin?: boolean }) {
+export function LaunchCelebrationOverlay({
+  isAdmin = false,
+  onLaunchGateChange,
+  onPlayIntroAfterBlast,
+}: {
+  isAdmin?: boolean;
+  onLaunchGateChange?: (blocked: boolean) => void;
+  onPlayIntroAfterBlast?: () => void;
+}) {
   const [launch, setLaunch] = useState<LaunchState | null>(null);
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   const [remainingMs, setRemainingMs] = useState<number>(0);
   const [celebrating, setCelebrating] = useState(false);
+  const [postBlastHold, setPostBlastHold] = useState(false);
   const [showLaunchedBanner, setShowLaunchedBanner] = useState(false);
   const [adminMinimized, setAdminMinimized] = useState(isAdmin);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -63,17 +72,32 @@ export function LaunchCelebrationOverlay({ isAdmin = false }: { isAdmin?: boolea
     setAdminMinimized(isAdmin);
   }, [isAdmin]);
 
-  const triggerBlast = useCallback((launchedAt?: string | null) => {
-    if (launchedAt) {
-      try {
-        window.sessionStorage.setItem(CELEBRATED_KEY, launchedAt);
-      } catch {
-        // ignore
+  const triggerBlast = useCallback(
+    (launchedAt?: string | null, playIntroAfter = false) => {
+      if (launchedAt) {
+        try {
+          window.sessionStorage.setItem(CELEBRATED_KEY, launchedAt);
+        } catch {
+          // ignore
+        }
       }
-    }
-    setCelebrating(true);
-    setShowLaunchedBanner(true);
-  }, []);
+      setCelebrating(true);
+      setShowLaunchedBanner(true);
+      if (playIntroAfter) {
+        setPostBlastHold(true);
+        try {
+          window.sessionStorage.removeItem('gdg_svrec_intro_seen');
+        } catch {
+          // ignore
+        }
+        window.setTimeout(() => {
+          setPostBlastHold(false);
+          onPlayIntroAfterBlast?.();
+        }, 3200);
+      }
+    },
+    [onPlayIntroAfterBlast]
+  );
 
   const fetchLaunch = useCallback(async () => {
     try {
@@ -98,7 +122,7 @@ export function LaunchCelebrationOverlay({ isAdmin = false }: { isAdmin?: boolea
           alreadySeen !== next.launchedAt &&
           (prevStatusRef.current === 'counting' || (Number.isFinite(launchedAgeMs) && launchedAgeMs < 30_000))
         ) {
-          triggerBlast(next.launchedAt);
+          triggerBlast(next.launchedAt, prevStatusRef.current === 'counting');
         }
       } else if (next.status === 'idle') {
         setCelebrating(false);
@@ -117,9 +141,10 @@ export function LaunchCelebrationOverlay({ isAdmin = false }: { isAdmin?: boolea
       if (detail) {
         setLaunch(detail);
         if (detail.status === 'launched' && detail.launchedAt) {
-          triggerBlast(detail.launchedAt);
+          triggerBlast(detail.launchedAt, prevStatusRef.current === 'counting');
         } else if (detail.status === 'idle') {
           setCelebrating(false);
+          setPostBlastHold(false);
           setShowLaunchedBanner(false);
         }
         prevStatusRef.current = detail.status;
@@ -127,8 +152,13 @@ export function LaunchCelebrationOverlay({ isAdmin = false }: { isAdmin?: boolea
         void fetchLaunch();
       }
     };
+    const onPreviewGate = () => setAdminMinimized(false);
     window.addEventListener('gdg:launch-updated', onCustomUpdate);
-    return () => window.removeEventListener('gdg:launch-updated', onCustomUpdate);
+    window.addEventListener('gdg:preview-visitor-gate', onPreviewGate);
+    return () => {
+      window.removeEventListener('gdg:launch-updated', onCustomUpdate);
+      window.removeEventListener('gdg:preview-visitor-gate', onPreviewGate);
+    };
   }, [fetchLaunch, triggerBlast]);
 
   // Poll interval adapts to current status
@@ -158,7 +188,7 @@ export function LaunchCelebrationOverlay({ isAdmin = false }: { isAdmin?: boolea
           prev ? { ...prev, status: 'launched', launchedAt: stamped } : prev
         );
         prevStatusRef.current = 'launched';
-        triggerBlast(stamped);
+        triggerBlast(stamped, !isAdmin || !adminMinimized);
         void fetchLaunch();
       } else {
         setRemainingMs(diff);
@@ -316,7 +346,11 @@ export function LaunchCelebrationOverlay({ isAdmin = false }: { isAdmin?: boolea
 
   // Lock background page scroll while full-screen Launch Gate is active for visitors
   const showFullScreenGate =
-    launch?.status === 'counting' && (!isAdmin || !adminMinimized);
+    (launch?.status === 'counting' || postBlastHold) && (!isAdmin || !adminMinimized || postBlastHold);
+
+  useEffect(() => {
+    onLaunchGateChange?.(Boolean(showFullScreenGate));
+  }, [showFullScreenGate, onLaunchGateChange]);
 
   useEffect(() => {
     if (!showFullScreenGate) return;
@@ -391,11 +425,13 @@ export function LaunchCelebrationOverlay({ isAdmin = false }: { isAdmin?: boolea
 
               <div className="space-y-2">
                 <h1 className="font-serif text-3xl sm:text-5xl font-bold text-white leading-tight">
-                  {launch.title}
+                  {postBlastHold ? 'We Are Live!' : launch.title}
                 </h1>
                 {launch.subtitle && (
                   <p className="text-sm sm:text-base text-[#9CA3AF] max-w-xl mx-auto">
-                    {launch.subtitle}
+                    {postBlastHold
+                      ? 'Launching GDG ON CAMPUS-SVREC — Welcome!'
+                      : launch.subtitle}
                   </p>
                 )}
               </div>

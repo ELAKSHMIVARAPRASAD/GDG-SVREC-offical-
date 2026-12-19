@@ -1971,6 +1971,16 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
                     <Trash2 className="w-3.5 h-3.5 text-[#EA4335]" />
                     <span>Reset / Hide Timer</span>
                   </button>
+
+                  {launchState?.status === 'counting' && (
+                    <button
+                      type="button"
+                      onClick={() => window.dispatchEvent(new CustomEvent('gdg:preview-visitor-gate'))}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-[#1D5CE5]/40 text-xs font-semibold text-[#1D5CE5] hover:bg-[#1D5CE5]/10"
+                    >
+                      <span>Preview Visitor Lock Screen</span>
+                    </button>
+                  )}
                 </div>
               </div>
             )}

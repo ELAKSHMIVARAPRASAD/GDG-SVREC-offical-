@@ -180,6 +180,8 @@ export default function App() {
       return false;
     }
   });
+  const [launchGateBlocking, setLaunchGateBlocking] = useState(false);
+  const [introRunKey, setIntroRunKey] = useState(0);
   const isInitialRouteMount = useRef(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -452,8 +454,17 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F5F3EB] dark:bg-[#0B101B] text-[#141824] dark:text-[#F5F3EB] flex">
       <ScrollProgressBar />
-      <LaunchCelebrationOverlay isAdmin={user?.role === 'admin'} />
-      <IntroMotionOverlay onComplete={() => setIntroCompleted(true)} />
+      <LaunchCelebrationOverlay
+        isAdmin={user?.role === 'admin'}
+        onLaunchGateChange={setLaunchGateBlocking}
+        onPlayIntroAfterBlast={() => {
+          setIntroCompleted(false);
+          setIntroRunKey((k) => k + 1);
+        }}
+      />
+      {!launchGateBlocking && (
+        <IntroMotionOverlay key={introRunKey} onComplete={() => setIntroCompleted(true)} />
+      )}
       {/* Desktop Slide Bar */}
       <aside
         className={`hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-[#F5F3EB] dark:bg-[#0F1624] border-r border-[#DFDCD2] dark:border-[#1E2638] z-30 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
