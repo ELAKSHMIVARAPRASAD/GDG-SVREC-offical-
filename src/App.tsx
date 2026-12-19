@@ -465,6 +465,12 @@ export default function App() {
           setIntroRunKey((k) => k + 1);
         }}
       />
+      {!launchChecked && activeRoute !== 'admin' && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-[114] bg-[#0B101B]"
+        />
+      )}
       {launchChecked && !launchGateBlocking && (
         <IntroMotionOverlay key={introRunKey} onComplete={() => setIntroCompleted(true)} />
       )}

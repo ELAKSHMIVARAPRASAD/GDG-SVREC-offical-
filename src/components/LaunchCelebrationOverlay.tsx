@@ -106,7 +106,10 @@ export function LaunchCelebrationOverlay({
 
   const fetchLaunch = useCallback(async () => {
     try {
-      const res = await apiRequest<{ launchState: LaunchState; serverTime: string }>('/api/launch');
+      const res = await apiRequest<{ launchState: LaunchState; serverTime: string }>(
+        `/api/launch?t=${Date.now()}`,
+        { cache: 'no-store' }
+      );
       const serverMs = Date.parse(res.serverTime);
       if (Number.isFinite(serverMs)) {
         setClockOffsetMs(serverMs - Date.now());
@@ -447,39 +450,39 @@ export function LaunchCelebrationOverlay({
               </div>
 
               {/* Big Countdown Clock */}
-              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 font-mono tabular-nums">
+              <div className="flex items-center justify-center gap-1.5 sm:gap-4 font-mono tabular-nums">
                 {days > 0 && (
-                  <div className="min-w-[78px] sm:min-w-[96px] px-4 py-4 rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-md">
-                    <div className="text-3xl sm:text-5xl font-bold text-white">{days}</div>
-                    <div className="text-[10px] uppercase tracking-[0.18em] text-[#9CA3AF] mt-1">
+                  <div className="w-[62px] sm:w-[96px] py-3 sm:py-4 rounded-xl sm:rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-md">
+                    <div className="text-2xl sm:text-5xl font-bold text-white">{days}</div>
+                    <div className="text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[#9CA3AF] mt-1">
                       Days
                     </div>
                   </div>
                 )}
-                <div className="min-w-[78px] sm:min-w-[96px] px-4 py-4 rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-md">
-                  <div className="text-3xl sm:text-5xl font-bold text-white">{hours}</div>
-                  <div className="text-[10px] uppercase tracking-[0.18em] text-[#9CA3AF] mt-1">
+                <div className="w-[62px] sm:w-[96px] py-3 sm:py-4 rounded-xl sm:rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-md">
+                  <div className="text-2xl sm:text-5xl font-bold text-white">{hours}</div>
+                  <div className="text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[#9CA3AF] mt-1">
                     Hours
                   </div>
                 </div>
-                <span className="text-2xl sm:text-4xl font-bold text-white/40">:</span>
-                <div className="min-w-[78px] sm:min-w-[96px] px-4 py-4 rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-md">
-                  <div className="text-3xl sm:text-5xl font-bold text-white">{minutes}</div>
-                  <div className="text-[10px] uppercase tracking-[0.18em] text-[#9CA3AF] mt-1">
-                    Minutes
+                <span className="text-xl sm:text-4xl font-bold text-white/40">:</span>
+                <div className="w-[62px] sm:w-[96px] py-3 sm:py-4 rounded-xl sm:rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-md">
+                  <div className="text-2xl sm:text-5xl font-bold text-white">{minutes}</div>
+                  <div className="text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[#9CA3AF] mt-1">
+                    Mins
                   </div>
                 </div>
-                <span className="text-2xl sm:text-4xl font-bold text-white/40">:</span>
+                <span className="text-xl sm:text-4xl font-bold text-white/40">:</span>
                 <div
-                  className={`min-w-[78px] sm:min-w-[96px] px-4 py-4 rounded-2xl border backdrop-blur-md transition-colors ${
+                  className={`w-[62px] sm:w-[96px] py-3 sm:py-4 rounded-xl sm:rounded-2xl border backdrop-blur-md transition-colors ${
                     isFinalTen
                       ? 'bg-[#EA4335]/25 border-[#EA4335] ring-2 ring-[#EA4335]/40'
                       : 'bg-[#1D5CE5]/25 border-[#1D5CE5]/60'
                   }`}
                 >
-                  <div className="text-3xl sm:text-5xl font-bold text-white">{seconds}</div>
-                  <div className="text-[10px] uppercase tracking-[0.18em] text-[#D6E4FF] mt-1">
-                    Seconds
+                  <div className="text-2xl sm:text-5xl font-bold text-white">{seconds}</div>
+                  <div className="text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[#D6E4FF] mt-1">
+                    Secs
                   </div>
                 </div>
               </div>
