@@ -474,7 +474,9 @@ export default function App() {
       {launchChecked && !launchGateBlocking && (
         <IntroMotionOverlay key={introRunKey} onComplete={() => setIntroCompleted(true)} />
       )}
-      {/* Desktop Slide Bar */}
+      {!((!launchChecked || launchGateBlocking) && activeRoute !== 'admin') && (
+        <>
+          {/* Desktop Slide Bar */}
       <aside
         className={`hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-[#F5F3EB] dark:bg-[#0F1624] border-r border-[#DFDCD2] dark:border-[#1E2638] z-30 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
@@ -1161,6 +1163,8 @@ export default function App() {
         isOpen={cocModalOpen}
         onClose={() => setCocModalOpen(false)}
       />
+        </>
+      )}
 
       {/* Clean Toast Feedback */}
       <AnimatePresence>

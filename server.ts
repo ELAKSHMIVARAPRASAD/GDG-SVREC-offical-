@@ -680,6 +680,17 @@ async function startServer() {
       return;
     }
 
+    const isAdminAccount =
+      email === '25am1a3134@svrec.ac.in' ||
+      email === 'lvprasad@gmail.com' ||
+      email === 'lvprasaderva@gmail.com';
+    if (!isAdminAccount && getNormalizedLaunchState().status === 'counting') {
+      res.status(423).json({
+        error: 'Website launch countdown is in progress. Login will open automatically after launch!',
+      });
+      return;
+    }
+
     if (
       !SVREC_EMAIL_RE.test(email) &&
       email !== 'lvprasad@gmail.com' &&
@@ -804,6 +815,13 @@ async function startServer() {
       if (!email || !fbUser?.emailVerified || (!SVREC_EMAIL_RE.test(email) && !isPrimaryAdmin)) {
         res.status(403).json({
           error: 'Only verified @svrec.ac.in or authorized Admin Google accounts are permitted.',
+        });
+        return;
+      }
+
+      if (!isPrimaryAdmin && getNormalizedLaunchState().status === 'counting') {
+        res.status(423).json({
+          error: 'Website launch countdown is in progress. Sign-in will open automatically after launch!',
         });
         return;
       }
@@ -1028,6 +1046,16 @@ async function startServer() {
   app.post('/api/auth/register', async (req, res) => {
     const name = trimStr(req.body?.name, 100);
     const email = trimStr(req.body?.email, 160).toLowerCase();
+    const isAdminAccount =
+      email === '25am1a3134@svrec.ac.in' ||
+      email === 'lvprasad@gmail.com' ||
+      email === 'lvprasaderva@gmail.com';
+    if (!isAdminAccount && getNormalizedLaunchState().status === 'counting') {
+      res.status(423).json({
+        error: 'Website launch countdown is in progress. Registration will open automatically after launch!',
+      });
+      return;
+    }
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     const requestedAdmin = req.body?.role === 'admin';
     const rawDomain = req.body?.domain as Domain | undefined;

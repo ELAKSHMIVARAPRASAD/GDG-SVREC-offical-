@@ -130,20 +130,21 @@ export function LaunchCelebrationOverlay({
           alreadySeen !== next.launchedAt &&
           (prevStatusRef.current === 'counting' || (Number.isFinite(launchedAgeMs) && launchedAgeMs < 30_000))
         ) {
-          triggerBlast(next.launchedAt, prevStatusRef.current === 'counting');
+          triggerBlast(next.launchedAt, true);
         }
       } else if (next.status === 'idle') {
         setCelebrating(false);
         setShowLaunchedBanner(false);
       }
       prevStatusRef.current = next.status;
-    } catch {
-      // silent retry on next poll
-    } finally {
       if (!notifiedCheckedRef.current) {
         notifiedCheckedRef.current = true;
         onLaunchChecked?.();
       }
+    } catch {
+      window.setTimeout(() => {
+        void fetchLaunch();
+      }, 1000);
     }
   }, [triggerBlast, onLaunchChecked]);
 
@@ -398,7 +399,7 @@ export function LaunchCelebrationOverlay({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, scale: 1.03 }}
             transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
-            className="fixed inset-0 z-[115] bg-[#0B101B] text-[#F5F3EB] flex flex-col items-center justify-center p-6 overflow-hidden select-none font-ui-sans"
+            className="fixed inset-0 z-[115] bg-[#0B101B] text-[#F5F3EB] flex flex-col items-center justify-center p-6 overflow-hidden select-none touch-none font-ui-sans"
             role="dialog"
             aria-modal="true"
             aria-label="Website Launch Countdown"
