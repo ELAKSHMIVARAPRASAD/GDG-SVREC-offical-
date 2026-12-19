@@ -509,7 +509,23 @@ export function AdminMailAutomationSection({
     };
   }
 
+  function validateComposerInputs(): string | null {
+    if (composerMode !== 'certificate') {
+      if (!subject.trim()) return 'Please enter an Email Subject first.';
+      if (!message.trim()) return 'Please enter an Email Message first.';
+    }
+    if (audience === 'custom' && !customEmails.trim()) {
+      return 'Please enter at least one recipient email address.';
+    }
+    return null;
+  }
+
   async function handlePreviewDraft() {
+    const validationError = validateComposerInputs();
+    if (validationError) {
+      onNotify(validationError, 'error');
+      return;
+    }
     setPreviewingDraft(true);
     try {
       const payload = buildComposerPayload();
@@ -539,6 +555,11 @@ export function AdminMailAutomationSection({
 
   async function handlePrepareBatch(e: React.FormEvent) {
     e.preventDefault();
+    const validationError = validateComposerInputs();
+    if (validationError) {
+      onNotify(validationError, 'error');
+      return;
+    }
     if (deliveryChannel === 'gmail' && !gmailToken) {
       onNotify(
         'Please click "Connect @svrec.ac.in Gmail" first to send directly from Gmail, or switch to Server SMTP.',

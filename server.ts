@@ -3631,7 +3631,9 @@ async function startServer() {
 
     const emailLogs = state.emailLogs ?? [];
     const emailsSent = emailLogs.filter((l) => l.status === 'sent').length;
-    const emailsQueued = emailLogs.filter((l) => l.status === 'queued').length;
+    const emailsQueued = emailLogs.filter(
+      (l) => l.status === 'queued' || l.status === 'failed'
+    ).length;
 
     res.json({
       counts: {

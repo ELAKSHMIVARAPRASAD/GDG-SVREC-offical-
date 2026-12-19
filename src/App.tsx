@@ -226,6 +226,17 @@ export default function App() {
     });
   }, []);
 
+  // Keep desktop/mobile navigation drawers cleanly synchronized across viewport resizes
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 1024) {
+        setMobileNavOpen(false);
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   // Real-time Firestore listener so enabling Work, Meetings, or Roadmap in Firebase unlocks tabs automatically
   useEffect(() => {
     if (!user || user.role === 'admin' || !isEligibleTeamRole || !fbAuthUid) {

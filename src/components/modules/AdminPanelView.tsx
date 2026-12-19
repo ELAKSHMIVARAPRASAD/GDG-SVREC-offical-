@@ -249,23 +249,21 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
   }
 
   function toggleAutoSyncFirestore() {
-    setAutoSyncFirestore((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem('gdg_auto_sync_firestore', String(next));
-      } catch {
-        // ignore storage errors
-      }
-      onNotify(
-        next
-          ? 'Auto-Sync to Firestore enabled — changes will sync automatically when Firebase is connected.'
-          : 'Auto-Sync to Firestore paused.'
-      );
-      if (next && auth.currentUser?.emailVerified) {
-        void syncAllToFirestoreNow(true);
-      }
-      return next;
-    });
+    const next = !autoSyncFirestore;
+    setAutoSyncFirestore(next);
+    try {
+      window.localStorage.setItem('gdg_auto_sync_firestore', String(next));
+    } catch {
+      // ignore storage errors
+    }
+    onNotify(
+      next
+        ? 'Auto-Sync to Firestore enabled — changes will sync automatically when Firebase is connected.'
+        : 'Auto-Sync to Firestore paused.'
+    );
+    if (next && auth.currentUser?.emailVerified) {
+      void syncAllToFirestoreNow(true);
+    }
   }
 
   async function loadAdminData() {
