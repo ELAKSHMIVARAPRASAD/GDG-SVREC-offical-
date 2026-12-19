@@ -169,6 +169,7 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
   const [launchTitle, setLaunchTitle] = useState('GDG ON CAMPUS-SVREC Official Launch');
   const [launchSubtitle, setLaunchSubtitle] = useState('Welcome to the SVREC Developer Community');
   const [launchSeconds, setLaunchSeconds] = useState(30);
+  const [launchTargetAt, setLaunchTargetAt] = useState('');
   const [launchBusy, setLaunchBusy] = useState(false);
 
   useEffect(() => {
@@ -188,7 +189,8 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
         method: 'POST',
         body: JSON.stringify({
           action,
-          durationSeconds: action === 'start' ? (overrideSeconds ?? launchSeconds) : undefined,
+          targetAt: action === 'start' && !overrideSeconds && launchTargetAt ? new Date(launchTargetAt).toISOString() : undefined,
+          durationSeconds: action === 'start' && (overrideSeconds || !launchTargetAt) ? (overrideSeconds ?? launchSeconds) : undefined,
           title: launchTitle.trim() || 'GDG ON CAMPUS-SVREC Official Launch',
           subtitle: launchSubtitle.trim() || 'Welcome to the SVREC Developer Community',
         }),
@@ -703,6 +705,31 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
               }`}
             />
             <span>Auto-Sync: {autoSyncFirestore ? 'ON' : 'OFF'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('launch')}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-md border text-xs font-semibold transition-colors whitespace-nowrap ${
+              activeTab === 'launch' || launchState?.status === 'counting'
+                ? 'border-[#FBBC05]/70 bg-[#FBBC05]/15 text-[#9A6700] dark:text-[#FABB05]'
+                : 'border-[#DFDCD2] dark:border-[#1E2638] bg-white dark:bg-[#0F1624] text-[#141824] dark:text-[#F5F3EB] hover:border-[#1D5CE5]/50'
+            }`}
+            title="Open Website Launch Countdown & Fireworks Timer"
+          >
+            <Rocket className="w-3.5 h-3.5 text-[#1D5CE5]" />
+            <span>
+              {launchState?.status === 'counting' ? 'Timer Running' : 'Launch & Timer'}
+            </span>
+          </button>
+          <button
+            type="button"
+            disabled={launchBusy}
+            onClick={() => handleLaunchAction('launch_now')}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-[#34A853] hover:bg-[#2B8A44] text-white text-xs font-semibold transition-colors whitespace-nowrap disabled:opacity-60"
+            title="Blast fireworks & paper confetti across the website immediately"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{launchBusy ? 'Blasting...' : 'Blast Fireworks'}</span>
           </button>
           <button
             type="button"
@@ -1907,13 +1934,17 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
                       { label: '1 min', sec: 60 },
                       { label: '5 min', sec: 300 },
                       { label: '15 min', sec: 900 },
+                      { label: '1 hour', sec: 3600 },
                     ].map((preset) => (
                       <button
                         key={preset.sec}
                         type="button"
-                        onClick={() => setLaunchSeconds(preset.sec)}
+                        onClick={() => {
+                          setLaunchSeconds(preset.sec);
+                          setLaunchTargetAt('');
+                        }}
                         className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-                          launchSeconds === preset.sec
+                          launchSeconds === preset.sec && !launchTargetAt
                             ? 'bg-[#1D5CE5] border-[#1D5CE5] text-white'
                             : 'bg-white dark:bg-[#0F1624] border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]'
                         }`}
@@ -1921,7 +1952,7 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
                         {preset.label}
                       </button>
                     ))}
-                    <div className="flex items-center gap-1.5 ml-auto">
+                    <div className="flex flex-wrap items-center gap-2 ml-auto">
                       <label className="text-xs text-slate-600 dark:text-[#9CA3AF]">
                         Custom (sec):
                       </label>
@@ -1930,8 +1961,20 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
                         min={3}
                         max={2592000}
                         value={launchSeconds}
-                        onChange={(e) => setLaunchSeconds(Math.max(3, Number(e.target.value) || 10))}
+                        onChange={(e) => {
+                          setLaunchSeconds(Math.max(3, Number(e.target.value) || 10));
+                          setLaunchTargetAt('');
+                        }}
                         className="w-24 px-2.5 py-1.5 text-xs font-mono rounded-md bg-white dark:bg-[#0F1624] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
+                      />
+                      <label className="text-xs text-slate-600 dark:text-[#9CA3AF]">
+                        or Target Time:
+                      </label>
+                      <input
+                        type="datetime-local"
+                        value={launchTargetAt}
+                        onChange={(e) => setLaunchTargetAt(e.target.value)}
+                        className="px-2.5 py-1.5 text-xs rounded-md bg-white dark:bg-[#0F1624] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
                       />
                     </div>
                   </div>
