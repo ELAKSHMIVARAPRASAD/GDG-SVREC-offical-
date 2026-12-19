@@ -181,6 +181,7 @@ export default function App() {
     }
   });
   const [launchGateBlocking, setLaunchGateBlocking] = useState(false);
+  const [launchChecked, setLaunchChecked] = useState(false);
   const [introRunKey, setIntroRunKey] = useState(0);
   const isInitialRouteMount = useRef(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -456,13 +457,15 @@ export default function App() {
       <ScrollProgressBar />
       <LaunchCelebrationOverlay
         isAdmin={user?.role === 'admin'}
+        isAdminRoute={activeRoute === 'admin'}
         onLaunchGateChange={setLaunchGateBlocking}
+        onLaunchChecked={() => setLaunchChecked(true)}
         onPlayIntroAfterBlast={() => {
           setIntroCompleted(false);
           setIntroRunKey((k) => k + 1);
         }}
       />
-      {!launchGateBlocking && (
+      {launchChecked && !launchGateBlocking && (
         <IntroMotionOverlay key={introRunKey} onComplete={() => setIntroCompleted(true)} />
       )}
       {/* Desktop Slide Bar */}

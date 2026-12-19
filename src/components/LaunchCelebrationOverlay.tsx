@@ -51,11 +51,15 @@ function formatCountdown(ms: number): { days: number; hours: string; minutes: st
 
 export function LaunchCelebrationOverlay({
   isAdmin = false,
+  isAdminRoute = false,
   onLaunchGateChange,
+  onLaunchChecked,
   onPlayIntroAfterBlast,
 }: {
   isAdmin?: boolean;
+  isAdminRoute?: boolean;
   onLaunchGateChange?: (blocked: boolean) => void;
+  onLaunchChecked?: () => void;
   onPlayIntroAfterBlast?: () => void;
 }) {
   const [launch, setLaunch] = useState<LaunchState | null>(null);
@@ -64,13 +68,14 @@ export function LaunchCelebrationOverlay({
   const [celebrating, setCelebrating] = useState(false);
   const [postBlastHold, setPostBlastHold] = useState(false);
   const [showLaunchedBanner, setShowLaunchedBanner] = useState(false);
-  const [adminMinimized, setAdminMinimized] = useState(isAdmin);
+  const [adminMinimized, setAdminMinimized] = useState(isAdmin && isAdminRoute);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const prevStatusRef = useRef<LaunchState['status'] | null>(null);
+  const notifiedCheckedRef = useRef(false);
 
   useEffect(() => {
-    setAdminMinimized(isAdmin);
-  }, [isAdmin]);
+    setAdminMinimized(isAdmin && isAdminRoute);
+  }, [isAdmin, isAdminRoute]);
 
   const triggerBlast = useCallback(
     (launchedAt?: string | null, playIntroAfter = false) => {
@@ -131,8 +136,13 @@ export function LaunchCelebrationOverlay({
       prevStatusRef.current = next.status;
     } catch {
       // silent retry on next poll
+    } finally {
+      if (!notifiedCheckedRef.current) {
+        notifiedCheckedRef.current = true;
+        onLaunchChecked?.();
+      }
     }
-  }, [triggerBlast]);
+  }, [triggerBlast, onLaunchChecked]);
 
   useEffect(() => {
     void fetchLaunch();
