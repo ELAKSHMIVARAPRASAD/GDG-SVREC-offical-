@@ -146,7 +146,7 @@ export function LaunchCelebrationOverlay({
           } catch {
             // ignore
           }
-          triggerBlast(next.launchedAt, !isAdminRoute);
+          triggerBlast(next.launchedAt, true);
         }
       } else if (next.status === 'counting') {
         try {
@@ -177,8 +177,23 @@ export function LaunchCelebrationOverlay({
       const detail = (e as CustomEvent<LaunchState>).detail;
       if (detail) {
         setLaunch(detail);
-        if (detail.status === 'launched' && detail.launchedAt) {
-          triggerBlast(detail.launchedAt, prevStatusRef.current === 'counting');
+        if (detail.status === 'counting') {
+          setAdminMinimized(false);
+          try {
+            window.sessionStorage.removeItem('gdg_svrec_intro_seen');
+            window.localStorage.removeItem(INTRO_FOR_LAUNCH_KEY);
+          } catch {
+            // ignore
+          }
+        } else if (detail.status === 'launched' && detail.launchedAt) {
+          setAdminMinimized(false);
+          try {
+            window.localStorage.setItem(INTRO_FOR_LAUNCH_KEY, detail.launchedAt);
+            window.sessionStorage.removeItem('gdg_svrec_intro_seen');
+          } catch {
+            // ignore
+          }
+          triggerBlast(detail.launchedAt, true);
         } else if (detail.status === 'idle') {
           setCelebrating(false);
           setPostBlastHold(false);
@@ -225,7 +240,7 @@ export function LaunchCelebrationOverlay({
           prev ? { ...prev, status: 'launched', launchedAt: stamped } : prev
         );
         prevStatusRef.current = 'launched';
-        triggerBlast(stamped, !isAdminRoute);
+        triggerBlast(stamped, true);
         void fetchLaunch();
       } else {
         setRemainingMs(diff);

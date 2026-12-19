@@ -198,6 +198,10 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
       });
       setLaunchState(res.launchState);
       window.dispatchEvent(new CustomEvent('gdg:launch-updated', { detail: res.launchState }));
+      if (action === 'start') {
+        setLaunchModalOpen(false);
+        window.dispatchEvent(new CustomEvent('gdg:preview-visitor-gate'));
+      }
       onNotify(
         action === 'start'
           ? `Launch countdown started (${overrideSeconds ?? launchSeconds}s) across the entire website!`

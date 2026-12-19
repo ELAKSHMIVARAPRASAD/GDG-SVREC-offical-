@@ -472,6 +472,10 @@ export default function App() {
         onLaunchGateChange={setLaunchGateBlocking}
         onLaunchChecked={() => setLaunchChecked(true)}
         onPlayIntroAfterBlast={() => {
+          if (activeRoute === 'admin') {
+            window.history.pushState({}, '', '/');
+            setActiveRoute('dashboard');
+          }
           setIntroCompleted(false);
           setIntroRunKey((k) => k + 1);
         }}
