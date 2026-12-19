@@ -24,8 +24,15 @@ export function IntroMotionOverlay({ onComplete }: IntroMotionOverlayProps) {
   useEffect(() => {
     if (phase === 'done') {
       onComplete?.();
+      return;
     }
-  }, []);
+    if (phase === 'playing' && videoRef.current) {
+      videoRef.current.currentTime = 0;
+      void videoRef.current.play().catch(() => {
+        // Autoplay may be blocked on some devices; user can click Skip/Enter
+      });
+    }
+  }, [phase]);
 
   function triggerTransition() {
     if (phase !== 'playing') return;

@@ -8,6 +8,7 @@ import { EDITORIAL_EASE } from './MotionPrimitives';
 import { GdgVectorLogo } from './BrandMark';
 
 const CELEBRATED_KEY = 'gdg_svrec_launch_celebrated_at';
+const INTRO_FOR_LAUNCH_KEY = 'gdg_svrec_intro_played_for_launch';
 const GOOGLE_COLORS = ['#1D5CE5', '#EA4335', '#FABB05', '#34A853', '#60A5FA', '#FFFFFF'];
 
 interface ConfettiPiece {
@@ -125,22 +126,32 @@ export function LaunchCelebrationOverlay({
 
       if (next.status === 'launched' && next.launchedAt) {
         let alreadySeen = '';
+        let introPlayedFor = '';
         try {
           alreadySeen = window.sessionStorage.getItem(CELEBRATED_KEY) || '';
+          introPlayedFor = window.localStorage.getItem(INTRO_FOR_LAUNCH_KEY) || '';
         } catch {
           // ignore
         }
         const launchedAgeMs = Date.now() + (Number.isFinite(serverMs) ? serverMs - Date.now() : 0) - Date.parse(next.launchedAt);
-        // Celebrate if we transitioned from counting -> launched OR launched within last 30s and not yet celebrated
+        const withinFreshWindow = Number.isFinite(launchedAgeMs) && launchedAgeMs < 120_000;
+        // Celebrate if we transitioned from counting -> launched OR launched within last 2 minutes and not yet celebrated
         if (
-          alreadySeen !== next.launchedAt &&
-          (prevStatusRef.current === 'counting' || (Number.isFinite(launchedAgeMs) && launchedAgeMs < 30_000))
+          (alreadySeen !== next.launchedAt || introPlayedFor !== next.launchedAt) &&
+          (prevStatusRef.current === 'counting' || withinFreshWindow)
         ) {
+          try {
+            window.localStorage.setItem(INTRO_FOR_LAUNCH_KEY, next.launchedAt);
+            window.sessionStorage.removeItem('gdg_svrec_intro_seen');
+          } catch {
+            // ignore
+          }
           triggerBlast(next.launchedAt, !isAdminRoute);
         }
       } else if (next.status === 'counting') {
         try {
           window.sessionStorage.removeItem('gdg_svrec_intro_seen');
+          window.localStorage.removeItem(INTRO_FOR_LAUNCH_KEY);
         } catch {
           // ignore
         }
