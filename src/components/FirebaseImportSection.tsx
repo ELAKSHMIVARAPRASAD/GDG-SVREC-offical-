@@ -61,9 +61,21 @@ export function FirebaseImportSection({
     members?: unknown[];
   } | null>(null);
 
+  async function ensureFirebaseConnected(): Promise<void> {
+    if (fbEmail && adminVerified) return;
+    if (!fbEmail) {
+      await googleSignIn('lvprasaderva@gmail.com');
+    }
+    const res = await ensureAdminDocInFirestore();
+    setFbEmail(res.email);
+    setFbUid(res.uid);
+    setAdminVerified(res.adminDocActive);
+  }
+
   async function handleInspectFirestore() {
     setBusy('inspect');
     try {
+      await ensureFirebaseConnected();
       const pulled = await pullDataFromFirestore();
       setLiveFirestore(pulled);
       onNotify(
@@ -71,7 +83,7 @@ export function FirebaseImportSection({
       );
     } catch (err) {
       onNotify(
-        err instanceof Error ? err.message : 'Connect your verified @svrec.ac.in Google account to view Firestore data.',
+        err instanceof Error ? err.message : 'Connect your verified Admin Google account to view Firestore data.',
         'error'
       );
     } finally {
@@ -174,6 +186,7 @@ export function FirebaseImportSection({
   async function handlePushToFirestore(silent = false) {
     setBusy('push');
     try {
+      await ensureFirebaseConnected();
       const exported = await apiRequest<{
         members: (WorkPermissionMember & Member)[];
         events: CampusEvent[];
@@ -206,6 +219,7 @@ export function FirebaseImportSection({
   async function handleExportFirestoreToJson() {
     setBusy('export-fs');
     try {
+      await ensureFirebaseConnected();
       const pulled = await pullDataFromFirestore();
       const blob = new Blob([JSON.stringify(pulled, null, 2)], {
         type: 'application/json;charset=utf-8',
@@ -232,6 +246,7 @@ export function FirebaseImportSection({
   async function handlePullFromFirestore() {
     setBusy('pull');
     try {
+      await ensureFirebaseConnected();
       const pulled = await pullDataFromFirestore();
       const res = await apiRequest<{
         ok: boolean;

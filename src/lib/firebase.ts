@@ -308,11 +308,11 @@ export async function syncEventToFirestore(
 
   const eventId = safeDocId(event.id);
   const path = `publicEvents/${eventId}`;
+  const ref = doc(db, 'publicEvents', eventId);
   try {
-    await setDoc(
-      doc(db, 'publicEvents', eventId),
-      {
-        id: eventId,
+    const existingSnap = await getDoc(ref);
+    if (existingSnap.exists()) {
+      await updateDoc(ref, {
         title: event.title.trim().slice(0, 160),
         date: event.date.trim().slice(0, 10),
         venue: event.venue.trim().slice(0, 160),
@@ -321,12 +321,28 @@ export async function syncEventToFirestore(
         rsvpCount: Math.max(0, Math.min(event.capacity, Math.round(event.rsvpCount))),
         registrationClosed: Boolean(event.registrationClosed),
         ...(googleFormUrl ? { googleFormUrl: googleFormUrl.slice(0, 300) } : {}),
-        createdByUid: currentUser.uid,
-        createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
-      },
-      { merge: false }
-    );
+      });
+    } else {
+      await setDoc(
+        ref,
+        {
+          id: eventId,
+          title: event.title.trim().slice(0, 160),
+          date: event.date.trim().slice(0, 10),
+          venue: event.venue.trim().slice(0, 160),
+          domain: event.domain,
+          capacity: Math.max(10, Math.min(2000, Math.round(event.capacity))),
+          rsvpCount: Math.max(0, Math.min(event.capacity, Math.round(event.rsvpCount))),
+          registrationClosed: Boolean(event.registrationClosed),
+          ...(googleFormUrl ? { googleFormUrl: googleFormUrl.slice(0, 300) } : {}),
+          createdByUid: currentUser.uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        },
+        { merge: false }
+      );
+    }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -958,7 +974,7 @@ export async function pullDataFromFirestore(): Promise<{
   ] = await Promise.all([
     getDocs(collection(db, 'publicEvents')),
     getDocs(collection(db, 'teamMeetings')),
-    getDocs(collection(db, 'chapterRoadmap')),
+    getDocs(collection(db, 'teamRoadmap')),
     getDocs(collection(db, 'workAllotments')),
     getDocs(collection(db, 'memberProfiles')),
     getDocs(collection(db, 'announcements')),
