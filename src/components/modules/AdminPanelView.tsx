@@ -171,6 +171,7 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
   const [launchSeconds, setLaunchSeconds] = useState(30);
   const [launchTargetAt, setLaunchTargetAt] = useState('');
   const [launchBusy, setLaunchBusy] = useState(false);
+  const [launchModalOpen, setLaunchModalOpen] = useState(false);
 
   useEffect(() => {
     apiRequest<{ launchState: LaunchState }>('/api/launch')
@@ -708,13 +709,13 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('launch')}
+            onClick={() => setLaunchModalOpen(true)}
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-md border text-xs font-semibold transition-colors whitespace-nowrap ${
-              activeTab === 'launch' || launchState?.status === 'counting'
+              launchModalOpen || activeTab === 'launch' || launchState?.status === 'counting'
                 ? 'border-[#FBBC05]/70 bg-[#FBBC05]/15 text-[#9A6700] dark:text-[#FABB05]'
                 : 'border-[#DFDCD2] dark:border-[#1E2638] bg-white dark:bg-[#0F1624] text-[#141824] dark:text-[#F5F3EB] hover:border-[#1D5CE5]/50'
             }`}
-            title="Open Website Launch Countdown & Fireworks Timer"
+            title="Open Website Launch Countdown & Fireworks Timer Pop-up"
           >
             <Rocket className="w-3.5 h-3.5 text-[#1D5CE5]" />
             <span>
@@ -2194,6 +2195,172 @@ export function AdminPanelView({ user, onNotify }: AdminPanelViewProps) {
           onConfirm={executeConfirm}
           onCancel={() => setConfirmState(null)}
         />
+      )}
+
+      {launchModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#0B101B]/75 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setLaunchModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Website Launch Timer & Fireworks Pop-up"
+        >
+          <div
+            className="w-full max-w-2xl bg-white dark:bg-[#0F1624] border border-[#DFDCD2] dark:border-[#1E2638] rounded-xl shadow-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto font-ui-sans"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#DFDCD2] dark:border-[#1E2638]">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#1D5CE5]/10 border border-[#1D5CE5]/30 flex items-center justify-center shrink-0">
+                  <Rocket className="w-5 h-5 text-[#1D5CE5]" />
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-semibold text-[#141824] dark:text-[#F5F3EB]">
+                    Launch Timer &amp; Fireworks Pop-up
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-[#9CA3AF]">
+                    Set a countdown timer to lock the site for visitors, then blast fireworks and open with the intro video.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLaunchModalOpen(false)}
+                className="px-2.5 py-1 rounded-md border border-[#DFDCD2] dark:border-[#1E2638] text-xs font-medium text-slate-600 dark:text-[#9CA3AF] hover:text-[#141824] dark:hover:text-[#F5F3EB]"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Launch Title
+                </label>
+                <input
+                  type="text"
+                  value={launchTitle}
+                  onChange={(e) => setLaunchTitle(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Celebration Subtitle
+                </label>
+                <input
+                  type="text"
+                  value={launchSubtitle}
+                  onChange={(e) => setLaunchSubtitle(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-md bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
+                />
+              </div>
+            </div>
+
+            <div className="p-4 rounded-lg bg-[#F5F3EB] dark:bg-[#0B101B] border border-[#DFDCD2] dark:border-[#1E2638] space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#141824] dark:text-[#F5F3EB]">
+                  Countdown Timer
+                </span>
+                <span className="text-xs font-semibold text-[#1D5CE5]">
+                  Status:{' '}
+                  {launchState?.status === 'counting'
+                    ? 'Countdown Running'
+                    : launchState?.status === 'launched'
+                      ? 'Launched'
+                      : 'Idle'}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { label: '10 sec', sec: 10 },
+                  { label: '30 sec', sec: 30 },
+                  { label: '1 min', sec: 60 },
+                  { label: '5 min', sec: 300 },
+                  { label: '15 min', sec: 900 },
+                  { label: '1 hour', sec: 3600 },
+                ].map((preset) => (
+                  <button
+                    key={preset.sec}
+                    type="button"
+                    onClick={() => {
+                      setLaunchSeconds(preset.sec);
+                      setLaunchTargetAt('');
+                    }}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                      launchSeconds === preset.sec && !launchTargetAt
+                        ? 'bg-[#1D5CE5] border-[#1D5CE5] text-white'
+                        : 'bg-white dark:bg-[#0F1624] border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="flex items-center gap-1.5">
+                  <label className="text-xs text-slate-600 dark:text-[#9CA3AF]">Custom (sec):</label>
+                  <input
+                    type="number"
+                    min={3}
+                    max={2592000}
+                    value={launchSeconds}
+                    onChange={(e) => {
+                      setLaunchSeconds(Math.max(3, Number(e.target.value) || 10));
+                      setLaunchTargetAt('');
+                    }}
+                    className="w-24 px-2.5 py-1.5 text-xs font-mono rounded-md bg-white dark:bg-[#0F1624] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
+                  />
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <label className="text-xs text-slate-600 dark:text-[#9CA3AF]">or Target Time:</label>
+                  <input
+                    type="datetime-local"
+                    value={launchTargetAt}
+                    onChange={(e) => setLaunchTargetAt(e.target.value)}
+                    className="px-2.5 py-1.5 text-xs rounded-md bg-white dark:bg-[#0F1624] border border-[#DFDCD2] dark:border-[#1E2638] text-[#141824] dark:text-[#F5F3EB]"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                disabled={launchBusy}
+                onClick={async () => {
+                  await handleLaunchAction('start');
+                  setLaunchModalOpen(false);
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1D5CE5] hover:bg-[#174BB8] text-white text-xs font-semibold disabled:opacity-60"
+              >
+                <Rocket className="w-3.5 h-3.5" />
+                <span>{launchBusy ? 'Starting...' : `Start ${launchTargetAt ? 'Scheduled' : `${launchSeconds}s`} Timer`}</span>
+              </button>
+              <button
+                type="button"
+                disabled={launchBusy}
+                onClick={async () => {
+                  await handleLaunchAction('launch_now');
+                  setLaunchModalOpen(false);
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#34A853] hover:bg-[#2B8A44] text-white text-xs font-semibold disabled:opacity-60"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Blast Fireworks Now</span>
+              </button>
+              <button
+                type="button"
+                disabled={launchBusy}
+                onClick={() => handleLaunchAction('reset')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#DFDCD2] dark:border-[#1E2638] text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E1E26] disabled:opacity-60"
+              >
+                <Trash2 className="w-3.5 h-3.5 text-[#EA4335]" />
+                <span>Reset / Hide Timer</span>
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
