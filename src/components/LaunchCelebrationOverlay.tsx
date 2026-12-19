@@ -72,6 +72,7 @@ export function LaunchCelebrationOverlay({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const prevStatusRef = useRef<LaunchState['status'] | null>(null);
   const notifiedCheckedRef = useRef(false);
+  const lastBlastAtRef = useRef<number>(0);
 
   useEffect(() => {
     setAdminMinimized(isAdmin && isAdminRoute);
@@ -79,6 +80,11 @@ export function LaunchCelebrationOverlay({
 
   const triggerBlast = useCallback(
     (launchedAt?: string | null, playIntroAfter = false) => {
+      const nowMs = Date.now();
+      if (nowMs - lastBlastAtRef.current < 5000) {
+        return;
+      }
+      lastBlastAtRef.current = nowMs;
       if (launchedAt) {
         try {
           window.sessionStorage.setItem(CELEBRATED_KEY, launchedAt);
@@ -130,7 +136,13 @@ export function LaunchCelebrationOverlay({
           alreadySeen !== next.launchedAt &&
           (prevStatusRef.current === 'counting' || (Number.isFinite(launchedAgeMs) && launchedAgeMs < 30_000))
         ) {
-          triggerBlast(next.launchedAt, true);
+          triggerBlast(next.launchedAt, !isAdminRoute);
+        }
+      } else if (next.status === 'counting') {
+        try {
+          window.sessionStorage.removeItem('gdg_svrec_intro_seen');
+        } catch {
+          // ignore
         }
       } else if (next.status === 'idle') {
         setCelebrating(false);
@@ -146,7 +158,7 @@ export function LaunchCelebrationOverlay({
         void fetchLaunch();
       }, 1000);
     }
-  }, [triggerBlast, onLaunchChecked]);
+  }, [triggerBlast, onLaunchChecked, isAdminRoute]);
 
   useEffect(() => {
     void fetchLaunch();
@@ -202,7 +214,7 @@ export function LaunchCelebrationOverlay({
           prev ? { ...prev, status: 'launched', launchedAt: stamped } : prev
         );
         prevStatusRef.current = 'launched';
-        triggerBlast(stamped, !isAdmin || !adminMinimized);
+        triggerBlast(stamped, !isAdminRoute);
         void fetchLaunch();
       } else {
         setRemainingMs(diff);
@@ -211,7 +223,7 @@ export function LaunchCelebrationOverlay({
     tick();
     const id = window.setInterval(tick, 200);
     return () => window.clearInterval(id);
-  }, [launch?.status, launch?.targetAt, clockOffsetMs, triggerBlast, fetchLaunch]);
+  }, [launch?.status, launch?.targetAt, clockOffsetMs, triggerBlast, fetchLaunch, isAdminRoute]);
 
   // Auto-hide launched banner after 10 seconds
   useEffect(() => {

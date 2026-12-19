@@ -471,7 +471,7 @@ export default function App() {
           className="fixed inset-0 z-[114] bg-[#0B101B]"
         />
       )}
-      {launchChecked && !launchGateBlocking && (
+      {launchChecked && !launchGateBlocking && activeRoute !== 'admin' && (
         <IntroMotionOverlay key={introRunKey} onComplete={() => setIntroCompleted(true)} />
       )}
       {!((!launchChecked || launchGateBlocking) && activeRoute !== 'admin') && (
