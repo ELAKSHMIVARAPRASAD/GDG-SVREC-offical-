@@ -452,7 +452,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F5F3EB] dark:bg-[#0B101B] text-[#141824] dark:text-[#F5F3EB] flex">
       <ScrollProgressBar />
-      <LaunchCelebrationOverlay />
+      <LaunchCelebrationOverlay isAdmin={user?.role === 'admin'} />
       <IntroMotionOverlay onComplete={() => setIntroCompleted(true)} />
       {/* Desktop Slide Bar */}
       <aside

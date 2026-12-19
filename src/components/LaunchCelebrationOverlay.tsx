@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { apiRequest } from '../lib/api';
 import type { LaunchState } from '../types';
 import { EDITORIAL_EASE } from './MotionPrimitives';
+import { GdgVectorLogo } from './BrandMark';
 
 const CELEBRATED_KEY = 'gdg_svrec_launch_celebrated_at';
 const GOOGLE_COLORS = ['#1D5CE5', '#EA4335', '#FABB05', '#34A853', '#60A5FA', '#FFFFFF'];
@@ -48,14 +49,19 @@ function formatCountdown(ms: number): { days: number; hours: string; minutes: st
   };
 }
 
-export function LaunchCelebrationOverlay() {
+export function LaunchCelebrationOverlay({ isAdmin = false }: { isAdmin?: boolean }) {
   const [launch, setLaunch] = useState<LaunchState | null>(null);
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   const [remainingMs, setRemainingMs] = useState<number>(0);
   const [celebrating, setCelebrating] = useState(false);
   const [showLaunchedBanner, setShowLaunchedBanner] = useState(false);
+  const [adminMinimized, setAdminMinimized] = useState(isAdmin);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const prevStatusRef = useRef<LaunchState['status'] | null>(null);
+
+  useEffect(() => {
+    setAdminMinimized(isAdmin);
+  }, [isAdmin]);
 
   const triggerBlast = useCallback((launchedAt?: string | null) => {
     if (launchedAt) {
@@ -308,6 +314,19 @@ export function LaunchCelebrationOverlay() {
     };
   }, [celebrating]);
 
+  // Lock background page scroll while full-screen Launch Gate is active for visitors
+  const showFullScreenGate =
+    launch?.status === 'counting' && (!isAdmin || !adminMinimized);
+
+  useEffect(() => {
+    if (!showFullScreenGate) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [showFullScreenGate]);
+
   if (typeof document === 'undefined') return null;
 
   const { days, hours, minutes, seconds } = formatCountdown(remainingMs);
@@ -324,15 +343,131 @@ export function LaunchCelebrationOverlay() {
         />
       )}
 
-      {/* Global Live Countdown Widget (visible across entire website while counting) */}
+      {/* Full-Screen Launch Gate Curtain (Blocks website access until countdown completes & fireworks blast) */}
       <AnimatePresence>
-        {launch?.status === 'counting' && (
+        {showFullScreenGate && launch && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 1.03 }}
+            transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
+            className="fixed inset-0 z-[115] bg-[#0B101B] text-[#F5F3EB] flex flex-col items-center justify-center p-6 overflow-hidden select-none font-ui-sans"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Website Launch Countdown"
+          >
+            {/* Top 4-color accent bar */}
+            <div className="color-divider fixed top-0 left-0 right-0">
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+
+            {/* Ambient glow orbs */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-[#1D5CE5]/20 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-[#34A853]/15 blur-3xl"
+            />
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: EDITORIAL_EASE }}
+              className="relative z-10 w-full max-w-2xl text-center space-y-7"
+            >
+              <div className="flex flex-col items-center gap-3">
+                <div className="w-24 h-16 rounded-2xl bg-white p-2.5 shadow-2xl ring-2 ring-white/25 flex items-center justify-center">
+                  <GdgVectorLogo className="w-full h-full" />
+                </div>
+                <div className="text-xs font-bold uppercase tracking-[0.22em] text-[#60A5FA]">
+                  GDG ON CAMPUS · SVREC, NANDYAL
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h1 className="font-serif text-3xl sm:text-5xl font-bold text-white leading-tight">
+                  {launch.title}
+                </h1>
+                {launch.subtitle && (
+                  <p className="text-sm sm:text-base text-[#9CA3AF] max-w-xl mx-auto">
+                    {launch.subtitle}
+                  </p>
+                )}
+              </div>
+
+              {/* Big Countdown Clock */}
+              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 font-mono tabular-nums">
+                {days > 0 && (
+                  <div className="min-w-[78px] sm:min-w-[96px] px-4 py-4 rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-md">
+                    <div className="text-3xl sm:text-5xl font-bold text-white">{days}</div>
+                    <div className="text-[10px] uppercase tracking-[0.18em] text-[#9CA3AF] mt-1">
+                      Days
+                    </div>
+                  </div>
+                )}
+                <div className="min-w-[78px] sm:min-w-[96px] px-4 py-4 rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-md">
+                  <div className="text-3xl sm:text-5xl font-bold text-white">{hours}</div>
+                  <div className="text-[10px] uppercase tracking-[0.18em] text-[#9CA3AF] mt-1">
+                    Hours
+                  </div>
+                </div>
+                <span className="text-2xl sm:text-4xl font-bold text-white/40">:</span>
+                <div className="min-w-[78px] sm:min-w-[96px] px-4 py-4 rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-md">
+                  <div className="text-3xl sm:text-5xl font-bold text-white">{minutes}</div>
+                  <div className="text-[10px] uppercase tracking-[0.18em] text-[#9CA3AF] mt-1">
+                    Minutes
+                  </div>
+                </div>
+                <span className="text-2xl sm:text-4xl font-bold text-white/40">:</span>
+                <div
+                  className={`min-w-[78px] sm:min-w-[96px] px-4 py-4 rounded-2xl border backdrop-blur-md transition-colors ${
+                    isFinalTen
+                      ? 'bg-[#EA4335]/25 border-[#EA4335] ring-2 ring-[#EA4335]/40'
+                      : 'bg-[#1D5CE5]/25 border-[#1D5CE5]/60'
+                  }`}
+                >
+                  <div className="text-3xl sm:text-5xl font-bold text-white">{seconds}</div>
+                  <div className="text-[10px] uppercase tracking-[0.18em] text-[#D6E4FF] mt-1">
+                    Seconds
+                  </div>
+                </div>
+              </div>
+
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.06] border border-white/10 text-xs text-[#D6E4FF]">
+                <Rocket className="w-3.5 h-3.5 text-[#FABB05] animate-pulse" />
+                <span>Website will unlock automatically with fireworks when the timer ends</span>
+              </div>
+
+              {isAdmin && (
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setAdminMinimized(true)}
+                    className="px-4 py-2 rounded-full border border-white/20 text-xs font-medium text-[#9CA3AF] hover:text-white hover:border-white/40 transition-colors"
+                  >
+                    Admin: Minimize to Control Panel
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Compact Floating Countdown Widget (shown to Admin when minimized) */}
+      <AnimatePresence>
+        {launch?.status === 'counting' && isAdmin && adminMinimized && (
           <motion.div
             initial={{ opacity: 0, y: -24, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
-            className="fixed top-20 left-1/2 -translate-x-1/2 z-[95] w-[calc(100%-2rem)] max-w-md pointer-events-auto font-ui-sans"
+            className="fixed top-20 right-4 z-[95] w-[calc(100%-2rem)] max-w-sm pointer-events-auto font-ui-sans"
           >
             <div
               className={`rounded-2xl bg-[#0F1624]/95 text-[#F5F3EB] border shadow-2xl backdrop-blur-md overflow-hidden ${
@@ -349,40 +484,38 @@ export function LaunchCelebrationOverlay() {
               </div>
               <div className="px-4 py-3 flex items-center justify-between gap-3">
                 <div className="min-w-0 flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#1D5CE5]/20 border border-[#1D5CE5]/40 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-[#1D5CE5]/20 border border-[#1D5CE5]/40 flex items-center justify-center shrink-0">
                     <Rocket className="w-4 h-4 text-[#60A5FA] animate-pulse" />
                   </div>
                   <div className="min-w-0">
                     <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#FABB05]">
-                      Website Launch Countdown
+                      Visitors Locked · Counting
                     </div>
-                    <div className="text-xs font-semibold text-white truncate">
-                      {launch.title}
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setAdminMinimized(false)}
+                      className="text-[11px] text-[#60A5FA] hover:underline"
+                    >
+                      Preview Full-Screen Gate
+                    </button>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 font-mono tabular-nums shrink-0">
+                <div className="flex items-center gap-1 font-mono tabular-nums shrink-0">
                   {days > 0 && (
-                    <div className="px-2 py-1 rounded-md bg-white/10 text-center">
-                      <div className="text-sm font-bold leading-none">{days}d</div>
-                    </div>
+                    <span className="px-1.5 py-1 rounded bg-white/10 text-xs font-bold">{days}d</span>
                   )}
-                  <div className="px-2 py-1 rounded-md bg-white/10 text-center">
-                    <div className="text-sm font-bold leading-none">{hours}</div>
-                  </div>
+                  <span className="px-1.5 py-1 rounded bg-white/10 text-xs font-bold">{hours}</span>
                   <span className="text-xs font-bold text-white/60">:</span>
-                  <div className="px-2 py-1 rounded-md bg-white/10 text-center">
-                    <div className="text-sm font-bold leading-none">{minutes}</div>
-                  </div>
+                  <span className="px-1.5 py-1 rounded bg-white/10 text-xs font-bold">{minutes}</span>
                   <span className="text-xs font-bold text-white/60">:</span>
-                  <div
-                    className={`px-2 py-1 rounded-md text-center ${
+                  <span
+                    className={`px-1.5 py-1 rounded text-xs font-bold ${
                       isFinalTen ? 'bg-[#EA4335] text-white' : 'bg-[#1D5CE5] text-white'
                     }`}
                   >
-                    <div className="text-sm font-bold leading-none">{seconds}</div>
-                  </div>
+                    {seconds}
+                  </span>
                 </div>
               </div>
             </div>
